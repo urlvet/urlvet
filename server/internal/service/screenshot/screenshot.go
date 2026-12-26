@@ -2,26 +2,39 @@ package screenshot
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
-	"sort"
-	"strings"
 	"sync"
 	"time"
 
+	"github.com/chromedp/cdproto/target"
 	"github.com/chromedp/chromedp"
 	"github.com/urlvet/urlvet/internal/constants"
 	"github.com/urlvet/urlvet/internal/logger"
+	"github.com/urlvet/urlvet/internal/service/checks"
 )
+
+const (
+	// maxConcurrent is how many pages Chrome has open at once.
+	maxConcurrent = 5
+	// maxWait is how long a request waits for one of them to finish.
+	maxWait = 15 * time.Second
+)
+
+// ErrBusy means every slot stayed taken; trying again shortly may work.
+var ErrBusy = errors.New("too many screenshots in progress")
 
 // Service manages screenshot operations with a shared browser allocator
 type Service struct {
 	allocCtx    context.Context
 	allocCancel context.CancelFunc
+	proxy       *egressProxy
+	slots       chan struct{} // one per page open at a time
 	stopPrune   chan struct{}
 	mu          sync.RWMutex
 	initialized bool
@@ -29,12 +42,20 @@ type Service struct {
 
 var (
 	// Default service instance (singleton pattern)
-	defaultService *Service
-	serviceOnce    sync.Once
+	defaultService    *Service
+	defaultServiceErr error
+	serviceOnce       sync.Once
 )
 
 // NewService creates a new screenshot service with a shared browser allocator
 func NewService(chromeURL string) (*Service, error) {
+	// Chrome opens its own connections, so the SSRF checks on the backend's
+	// fetches don't cover it. All of its traffic goes through this proxy.
+	proxy, err := startEgressProxy(chromeURL)
+	if err != nil {
+		return nil, fmt.Errorf("starting screenshot proxy: %w", err)
+	}
+
 	var allocCtx context.Context
 	var allocCancel context.CancelFunc
 
@@ -49,6 +70,9 @@ func NewService(chromeURL string) (*Service, error) {
 			chromedp.NoSandbox,
 			chromedp.Headless,
 			chromedp.DisableGPU,
+			// WebRTC would otherwise send UDP around the proxy. The Compose
+			// files pass the same flag to the remote Chrome.
+			chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"),
 			chromedp.UserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"),
 		)
 		allocCtx, allocCancel = chromedp.NewExecAllocator(context.Background(), opts...)
@@ -57,6 +81,8 @@ func NewService(chromeURL string) (*Service, error) {
 	service := &Service{
 		allocCtx:    allocCtx,
 		allocCancel: allocCancel,
+		proxy:       proxy,
+		slots:       make(chan struct{}, maxConcurrent),
 		stopPrune:   make(chan struct{}),
 		initialized: true,
 	}
@@ -67,12 +93,11 @@ func NewService(chromeURL string) (*Service, error) {
 
 // GetService returns the default service instance (singleton)
 func GetService() (*Service, error) {
-	var err error
 	serviceOnce.Do(func() {
 		chromeURL := os.Getenv("CHROME_URL")
-		defaultService, err = NewService(chromeURL)
+		defaultService, defaultServiceErr = NewService(chromeURL)
 	})
-	return defaultService, err
+	return defaultService, defaultServiceErr
 }
 
 // Close shuts down the browser allocator
@@ -81,6 +106,9 @@ func (s *Service) Close() error {
 	defer s.mu.Unlock()
 	if s.allocCancel != nil {
 		s.allocCancel()
+	}
+	if s.proxy != nil {
+		s.proxy.Close()
 	}
 	if s.stopPrune != nil {
 		close(s.stopPrune)
@@ -130,78 +158,13 @@ func PruneScreenshots(dir string, ttl time.Duration) int {
 	return removed
 }
 
-// normalizeURL normalizes a URL for consistent cache keys
-// - Lowercase host
-// - Remove fragment
-// - Sort query params
-// - Trim trailing slash (except root)
-func normalizeURL(rawURL string) (string, error) {
-	parsed, err := url.Parse(rawURL)
-	if err != nil {
-		return "", err
-	}
-
-	// Enforce scheme allowlist (security)
-	if parsed.Scheme != "http" && parsed.Scheme != "https" {
-		return "", errors.New("invalid or unsafe URL scheme")
-	}
-
-	// Normalize host (lowercase)
-	parsed.Host = strings.ToLower(parsed.Host)
-
-	// Remove fragment
-	parsed.Fragment = ""
-
-	// Normalize path (trim trailing slash except root)
-	if parsed.Path != "/" && strings.HasSuffix(parsed.Path, "/") {
-		parsed.Path = strings.TrimSuffix(parsed.Path, "/")
-	}
-
-	// Sort query parameters for consistency
-	query := parsed.Query()
-	if len(query) > 0 {
-		parsed.RawQuery = ""
-		keys := make([]string, 0, len(query))
-		for k := range query {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		values := make([]string, 0, len(keys))
-		for _, k := range keys {
-			vals := query[k]
-			sort.Strings(vals)
-			for _, v := range vals {
-				values = append(values, fmt.Sprintf("%s=%s", k, v))
-			}
-		}
-		parsed.RawQuery = strings.Join(values, "&")
-	}
-
-	return parsed.String(), nil
-}
-
-// sanitizeURL creates a filesystem-safe filename from a URL
-func sanitizeURL(rawURL string) string {
-	normalized, err := normalizeURL(rawURL)
-	if err != nil {
-		// Fallback to basic sanitization
-		normalized = rawURL
-	}
-
-	re := regexp.MustCompile(`[^a-zA-Z0-9]+`)
-	safe := re.ReplaceAllString(normalized, "-")
-	safe = strings.Trim(safe, "-")
-	if len(safe) > 100 {
-		safe = safe[:100]
-	}
-	return safe
-}
-
-// GetScreenshotPath returns the file path for a screenshot based on normalized URL
+// GetScreenshotPath returns the file path for a URL's screenshot. The name is
+// a hash of the whole URL: a readable, shortened name would let two addresses
+// share a file (my-bank.com and my.bank.com), so one could show the other's
+// page.
 func GetScreenshotPath(url string) string {
-	urlStr := sanitizeURL(url)
-	filename := "screenshot-" + urlStr + ".png"
-	return filepath.Join(screenshotDir, filename)
+	sum := sha256.Sum256([]byte(url))
+	return filepath.Join(screenshotDir, "screenshot-"+hex.EncodeToString(sum[:])+".png")
 }
 
 // validateURL ensures the URL is safe to navigate to
@@ -216,24 +179,22 @@ func validateURL(rawURL string) (string, error) {
 		return "", errors.New("only http and https schemes are allowed")
 	}
 
-	// Block dangerous schemes explicitly
-	dangerousSchemes := []string{"file", "chrome", "data", "javascript", "about"}
-	for _, scheme := range dangerousSchemes {
-		if parsed.Scheme == scheme {
-			return "", fmt.Errorf("unsafe URL scheme: %s", scheme)
-		}
-	}
-
 	return parsed.String(), nil
 }
 
 // TakeScreenshot takes a screenshot and returns the image bytes
 // It first checks if a cached screenshot exists, otherwise takes a new one
-func (s *Service) TakeScreenshot(rawURL string) ([]byte, error) {
+func (s *Service) TakeScreenshot(ctx context.Context, rawURL string) ([]byte, error) {
 	// Validate and normalize URL
 	validatedURL, err := validateURL(rawURL)
 	if err != nil {
 		return nil, fmt.Errorf("URL validation failed: %w", err)
+	}
+
+	// Refuse private addresses up front, so callers get a clear error. The
+	// proxy is what enforces it: it also sees redirects, frames and scripts.
+	if err := checkPublic(ctx, validatedURL); err != nil {
+		return nil, err
 	}
 
 	// Check if cached screenshot exists
@@ -257,18 +218,47 @@ func (s *Service) TakeScreenshot(rawURL string) ([]byte, error) {
 	allocCtx := s.allocCtx
 	s.mu.RUnlock()
 
-	// Create a new context for this screenshot operation
-	ctx, cancel := chromedp.NewContext(allocCtx)
+	// Each open page costs Chrome a lot of memory, so only a few at a time.
+	select {
+	case s.slots <- struct{}{}:
+		defer func() { <-s.slots }()
+	case <-time.After(maxWait):
+		return nil, ErrBusy
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+
+	proxyURL, err := s.proxy.URL()
+	if err != nil {
+		return nil, fmt.Errorf("screenshot proxy: %w", err)
+	}
+
+	// Connect to the browser first; a browser context can only be made on an
+	// open connection.
+	browserCtx, cancel := chromedp.NewContext(allocCtx)
 	defer cancel()
 
 	// Timeout to prevent hanging (increased for slow pages)
-	ctx, cancel = context.WithTimeout(ctx, 30*time.Second)
+	browserCtx, cancel = context.WithTimeout(browserCtx, 30*time.Second)
+	defer cancel()
+	if err := chromedp.Run(browserCtx); err != nil {
+		return nil, fmt.Errorf("connecting to chrome: %w", err)
+	}
+
+	// A browser context of its own, like an incognito window: cookies and
+	// storage don't carry over between scans, and everything in it, pop-ups
+	// included, goes through the proxy. "<-loopback>" removes Chrome's built-in
+	// exception that would send localhost around the proxy.
+	pageCtx, cancel := chromedp.NewContext(browserCtx, chromedp.WithNewBrowserContext(
+		func(p *target.CreateBrowserContextParams) *target.CreateBrowserContextParams {
+			return p.WithProxyServer(proxyURL).WithProxyBypassList("<-loopback>")
+		}))
 	defer cancel()
 
 	var buf []byte
 
 	// Configure viewport and anti-bot measures
-	err = chromedp.Run(ctx,
+	err = chromedp.Run(pageCtx,
 		// Set desktop viewport for consistent screenshots
 		chromedp.EmulateViewport(1366, 768),
 		// Anti-bot hardening
@@ -300,52 +290,37 @@ func (s *Service) TakeScreenshot(rawURL string) ([]byte, error) {
 
 	// Save screenshot to cache for future use
 	dir := filepath.Dir(filePath)
-	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		// If we can't create directory, still return the screenshot
 		return buf, nil
 	}
 
 	// Try to save, but don't fail if save fails
-	if err := os.WriteFile(filePath, buf, 0644); err != nil {
+	if err := os.WriteFile(filePath, buf, 0o600); err != nil {
 		logger.Warn("failed to cache screenshot", "err", err)
 	}
 
 	return buf, nil
 }
 
+// checkPublic returns checks.ErrBlockedAddress if the URL's host leads to a
+// private address.
+func checkPublic(ctx context.Context, rawURL string) error {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	_, err = checks.ResolvePublic(ctx, parsed.Hostname())
+	return err
+}
+
 // TakeScreenshot is a convenience function that uses the default service
-func TakeScreenshot(rawURL string) ([]byte, error) {
+func TakeScreenshot(ctx context.Context, rawURL string) ([]byte, error) {
 	service, err := GetService()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get screenshot service: %w", err)
 	}
-	return service.TakeScreenshot(rawURL)
-}
-
-// TakeScreenshotAndSave takes a screenshot, saves it to disk, and returns the file path
-// This is kept for backward compatibility if needed elsewhere
-func TakeScreenshotAndSave(url string) string {
-	buf, err := TakeScreenshot(url)
-	if err != nil {
-		logger.Error("screenshot failed", "err", err)
-		return ""
-	}
-
-	timestamp := time.Now().Format("20060102-150405")
-	urlStr := sanitizeURL(url)
-	filename := "screenshot-" + timestamp + "-" + urlStr + ".png"
-	dir := screenshotDir
-
-	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
-		logger.Error("failed to create screenshots directory", "err", err)
-		return ""
-	}
-	fullPath := filepath.Join(dir, filename)
-
-	if err := os.WriteFile(fullPath, buf, 0644); err != nil {
-		logger.Error("failed to write screenshot file", "err", err)
-		return ""
-	}
-
-	return fullPath
+	return service.TakeScreenshot(ctx, rawURL)
 }

@@ -1,10 +1,10 @@
 package checks
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net"
-	"strings"
 	"time"
 )
 
@@ -16,17 +16,35 @@ type TLSResult struct {
 	HostnameMismatch bool
 }
 
+// dialTLS opens a TLS connection to host (port 443 unless it names one) for
+// reading its certificate, which callers verify themselves. The host comes
+// from a scanned link, so it goes through the same SSRF checks as page fetches.
+func dialTLS(host string) (*tls.Conn, error) {
+	name, port, err := net.SplitHostPort(host)
+	if err != nil {
+		name, port = host, "443"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	raw, err := SafeDialContext(&net.Dialer{Timeout: 5 * time.Second})(ctx, "tcp", net.JoinHostPort(name, port))
+	if err != nil {
+		return nil, err
+	}
+	conn := tls.Client(raw, &tls.Config{
+		ServerName:         name,
+		InsecureSkipVerify: true, // callers validate the chain and hostname
+	})
+	if err := conn.HandshakeContext(ctx); err != nil {
+		raw.Close()
+		return nil, err
+	}
+	return conn, nil
+}
+
 func GetTLSInfo(domain string) (TLSResult, error) {
 	res := TLSResult{}
-	// Add port if not included
-	hostPort := domain
-	if !strings.Contains(domain, ":") {
-		hostPort = net.JoinHostPort(domain, "443")
-	}
-
-	conn, err := tls.Dial("tcp", hostPort, &tls.Config{
-		InsecureSkipVerify: true, // we check hostname manually
-	})
+	conn, err := dialTLS(domain)
 	if err != nil {
 		return res, fmt.Errorf("TLS connection failed: %v", err)
 	}

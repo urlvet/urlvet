@@ -23,9 +23,11 @@ package main
 
 import (
 	"context"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/urlvet/urlvet/internal/admintoken"
@@ -92,7 +94,18 @@ func main() {
 
 	go func() {
 		logger.Info("starting server", "addr", addr)
-		if err := r.Run(addr); err != nil {
+		// Not r.Run: it sets no timeouts, so clients that send their request
+		// a byte at a time could hold connections open for free.
+		srv := &http.Server{
+			Addr:              addr,
+			Handler:           r,
+			ReadHeaderTimeout: 10 * time.Second,
+			ReadTimeout:       30 * time.Second,
+			WriteTimeout:      90 * time.Second, // a slow scan plus its redirect, or a screenshot
+			IdleTimeout:       2 * time.Minute,
+			MaxHeaderBytes:    64 << 10,
+		}
+		if err := srv.ListenAndServe(); err != nil {
 			logger.Fatal("server error", "err", err)
 		}
 	}()

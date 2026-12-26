@@ -109,7 +109,7 @@ func CheckPhishTank(targetURL string) (*PhishTankResult, error) {
 		return nil, fmt.Errorf("phishtank api returned status: %d", resp.StatusCode)
 	}
 
-	bodyBytes, err := io.ReadAll(resp.Body)
+	bodyBytes, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
 		return nil, fmt.Errorf("phishtank response read failed: %w", err)
 	}

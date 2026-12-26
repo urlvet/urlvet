@@ -4,10 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	neturl "net/url"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/urlvet/urlvet/internal/service/checks"
 )
 
 // ── IANA RDAP bootstrap cache ──────────────────────────────────────────────
@@ -42,7 +46,7 @@ func loadIANABootstrap() map[string]string {
 		return ianaBootstrapCache
 	}
 
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := checks.NewSafeHTTPClient(5 * time.Second)
 	resp, err := client.Get("https://data.iana.org/rdap/dns.json")
 	if err != nil {
 		return ianaBootstrapCache // return stale data rather than nothing
@@ -50,7 +54,7 @@ func loadIANABootstrap() map[string]string {
 	defer resp.Body.Close()
 
 	var bootstrap ianaBootstrapJSON
-	if err := json.NewDecoder(resp.Body).Decode(&bootstrap); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, maxResponseSize)).Decode(&bootstrap); err != nil {
 		return ianaBootstrapCache
 	}
 
@@ -70,6 +74,9 @@ func loadIANABootstrap() map[string]string {
 	ianaBootstrapExpiry = time.Now().Add(24 * time.Hour)
 	return result
 }
+
+// maxResponseSize bounds how much of a registry's answer is read.
+const maxResponseSize = 5 << 20
 
 type rdapResponse struct {
 	LDHName     string `json:"ldhName"`
@@ -112,12 +119,12 @@ func fetchRDAPWithContext(ctx context.Context, domain string) (*RegistrationData
 		return nil, fmt.Errorf("RDAP not supported for TLD .%s: %w", tldPart, err)
 	}
 
-	url := fmt.Sprintf("%s/domain/%s", rdapURL, domain)
+	url := fmt.Sprintf("%s/domain/%s", rdapURL, neturl.PathEscape(domain))
 
 	// Create HTTP client with timeout to fail fast
-	client := &http.Client{
-		Timeout: 3 * time.Second, // Fast timeout for non-.com domains
-	}
+	// Registries redirect to registrars' servers, so the target isn't ours to
+	// vouch for: use the SSRF-safe client.
+	client := checks.NewSafeHTTPClient(3 * time.Second) // Fast timeout for non-.com domains
 
 	// Create request with context
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -136,7 +143,7 @@ func fetchRDAPWithContext(ctx context.Context, domain string) (*RegistrationData
 	}
 
 	var rd rdapResponse
-	if err := json.NewDecoder(resp.Body).Decode(&rd); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, maxResponseSize)).Decode(&rd); err != nil {
 		return nil, fmt.Errorf("RDAP response parsing failed: %w", err)
 	}
 

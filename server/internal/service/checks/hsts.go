@@ -3,7 +3,6 @@ package checks
 import (
 	"crypto/tls"
 	"fmt"
-	"net"
 	"net/http"
 	"net/url"
 	"time"
@@ -24,13 +23,9 @@ func SupportsHSTS(rawURL string) (bool, error) {
 		return false, err
 	}
 
-	client := &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-			DialContext:     ssrfSafeDialContext(&net.Dialer{Timeout: 5 * time.Second}),
-		},
-		Timeout: 5 * time.Second,
-	}
+	transport := newSafeTransport()
+	transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
 
 	resp, err := client.Do(req)
 	if err != nil {

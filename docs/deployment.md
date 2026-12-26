@@ -223,7 +223,7 @@ docker compose -f docker/prod/docker-compose.prod.yml up -d --build backend
 
 ## 7. Monitoring
 
-Prometheus metrics are exposed at `http://localhost:8080/metrics` (not proxied — internal only). Scrape from a Prometheus instance on the same host or VPN.
+Prometheus metrics are exposed at `http://localhost:8080/metrics` (clients on public addresses get a `404`, also through the reverse proxy). Scrape from a Prometheus instance on the same host or VPN.
 
 Tail live logs:
 

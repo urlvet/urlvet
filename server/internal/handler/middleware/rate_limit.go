@@ -116,3 +116,12 @@ func URLLengthValidator(maxLen int) gin.HandlerFunc {
 		c.Next()
 	}
 }
+
+// BodyLimiter caps the size of request bodies, so a client can't fill memory
+// with an endless JSON document.
+func BodyLimiter(maxBytes int64) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBytes)
+		c.Next()
+	}
+}

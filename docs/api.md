@@ -356,9 +356,9 @@ All endpoints are under `/api/v1/`. `GET` endpoints accept a `url` query paramet
 |---|---|---|
 | `GET` | `/health` | Service liveness check |
 | `GET` | `/api/v1/health` | Same, versioned |
-| `GET` | `/api/v1/screenshot` | Headless screenshot of the URL |
+| `GET` | `/api/v1/screenshot` | Headless screenshot of the URL. `400` if it leads to a private address, `503` when too many are in progress |
 | `DELETE` | `/api/v1/admin/cache` | Flush the Valkey cache (admin Bearer token) |
-| `GET` | `/metrics` | Prometheus metrics scrape endpoint |
+| `GET` | `/metrics` | Prometheus metrics scrape endpoint. `404` unless the client is on this host or a private network |
 | `GET` | `/swagger/*` | Swagger UI and spec |
 
 ### Lists (for the browser extension)

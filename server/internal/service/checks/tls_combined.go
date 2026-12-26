@@ -2,11 +2,9 @@ package checks
 
 import (
 	"crypto/sha256"
-	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 )
@@ -25,21 +23,8 @@ func CheckTLSCombined(domain string) (CombinedTLSResult, error) {
 	result := CombinedTLSResult{}
 	result.SSLInfo.Domain = domain
 
-	// Add port if not included
-	hostPort := domain
-	if !strings.Contains(domain, ":") {
-		hostPort = net.JoinHostPort(domain, "443")
-	}
-
-	// Create dialer with timeout
-	dialer := &net.Dialer{
-		Timeout: 5 * time.Second,
-	}
-
 	// Single TLS connection
-	conn, err := tls.DialWithDialer(dialer, "tcp", hostPort, &tls.Config{
-		InsecureSkipVerify: true, // we validate chain manually
-	})
+	conn, err := dialTLS(domain)
 	if err != nil {
 		result.SSLInfo.HasTLS = false
 		result.SSLInfo.Reasons = append(result.SSLInfo.Reasons, fmt.Sprintf("TLS connection failed: %v", err))

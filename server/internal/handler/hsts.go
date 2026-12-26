@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/urlvet/urlvet/internal/logger"
 	"github.com/urlvet/urlvet/internal/service/checks"
 )
 
@@ -32,7 +33,8 @@ func CheckHSTSHandler(c *gin.Context) {
 
 	supportsHSTS, err := checks.SupportsHSTS(rawURL)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		logger.Warn("HSTS check failed", "err", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not reach the site"})
 		return
 	}
 

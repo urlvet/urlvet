@@ -6,7 +6,7 @@ import (
 )
 
 func GetStatusCode(rawURL string) (int, string, bool, bool, error) {
-	client := newSafeHTTPClient(5 * time.Second)
+	client := NewSafeHTTPClient(5 * time.Second)
 	resp, err := client.Head(rawURL)
 	if err != nil {
 		return 0, "", false, false, err

@@ -47,11 +47,14 @@ func SetupRouter() *gin.Engine {
 	// Global Rate Limiter: 20 requests per minute per IP
 	r.Use(middleware.RateLimiter(20, time.Minute))
 
+	// Request bodies are small JSON documents (reports, admin login).
+	r.Use(middleware.BodyLimiter(64 << 10))
+
 	// Prometheus metrics — record latency and request counts for all routes
 	r.Use(middleware.PrometheusMiddleware())
 
-	// Prometheus scrape endpoint (not rate-limited, not behind /api/v1)
-	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
+	// Prometheus scrape endpoint, for this host and private networks only
+	r.GET("/metrics", privateClientsOnly, gin.WrapH(promhttp.Handler()))
 
 	// Swagger UI — served at /swagger/index.html
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))

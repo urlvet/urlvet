@@ -75,7 +75,7 @@ func ResolveIPHandler(c *gin.Context) {
 	ips, err := checks.GetIPAddress(domain)
 	if err != nil {
 		logger.Error("IP resolution failed", "domain", domain, "err", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not resolve the domain"})
 		return
 	}
 

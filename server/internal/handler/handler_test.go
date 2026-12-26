@@ -195,9 +195,39 @@ func TestIPCheckHandler(t *testing.T) {
 	}
 }
 
-// TestMetricsEndpoint verifies the /metrics endpoint is reachable and returns text/plain.
+// getFrom sends a GET as the client at addr, through a local proxy if
+// forwardedFor is set.
+func getFrom(r *gin.Engine, path, addr, forwardedFor string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.RemoteAddr = addr
+	if forwardedFor != "" {
+		req.Header.Set("X-Forwarded-For", forwardedFor)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+// TestMetricsEndpoint verifies the /metrics endpoint is reachable from this
+// host and private networks only, and returns text/plain.
 func TestMetricsEndpoint(t *testing.T) {
-	w := doRequest(t, testR(), http.MethodGet, "/metrics")
+	for _, tt := range []struct{ addr, forwardedFor string }{
+		{"203.0.113.7:5000", ""},
+		{"172.17.0.1:5000", "203.0.113.7"}, // through Caddy on the host
+	} {
+		if w := getFrom(testR(), "/metrics", tt.addr, tt.forwardedFor); w.Code != http.StatusNotFound {
+			t.Errorf("from %+v: status = %d, want 404", tt, w.Code)
+		}
+	}
+
+	// Made-up paths and methods must not become labels: each is kept forever.
+	doRequest(t, testR(), http.MethodGet, "/made-up-path")
+	doRequest(t, testR(), "MADEUPMETHOD", "/health")
+
+	w := getFrom(testR(), "/metrics", "172.17.0.1:5000", "")
+	if body := w.Body.String(); strings.Contains(body, "made-up-path") || strings.Contains(body, "MADEUPMETHOD") {
+		t.Error("client-chosen values ended up in metric labels")
+	}
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /metrics: status = %d, want 200", w.Code)
 	}
@@ -226,5 +256,25 @@ func TestListEndpoints(t *testing.T) {
 		if w.Code != http.StatusNotModified {
 			t.Errorf("%s with matching If-None-Match: %d, want 304", path, w.Code)
 		}
+	}
+}
+
+// The DigitalOcean metadata service was readable through /screenshot.
+func TestScreenshotRefusesPrivateAddresses(t *testing.T) {
+	for _, u := range []string{"http://169.254.169.254/metadata/v1/public-keys", "169.254.169.254", "http://127.0.0.1:8080/"} {
+		w := doRequest(t, testR(), http.MethodGet, "/api/v1/screenshot?url="+u)
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d, want 400", u, w.Code)
+		}
+	}
+}
+
+func TestRequestBodyIsLimited(t *testing.T) {
+	t.Setenv("REPORTS_FILE", t.TempDir()+"/reports.jsonl")
+	body := `{"url":"https://example.com","x":"` + strings.Repeat("a", 1<<20) + `"}`
+	w := httptest.NewRecorder()
+	testR().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/v1/report", strings.NewReader(body)))
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400", w.Code)
 	}
 }
