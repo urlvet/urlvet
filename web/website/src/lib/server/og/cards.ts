@@ -66,7 +66,7 @@ function footer(): Node {
     },
     h(
       'div',
-      { fontFamily: OG.serif, fontStyle: 'italic', fontSize: 32, color: OG.muted },
+      { fontFamily: OG.sans, fontWeight: 500, fontSize: 26, color: OG.muted },
       'sketchy link? just url.vet it'
     ),
     h('div', { fontFamily: OG.mono, fontSize: 20, color: OG.faint, letterSpacing: 1 }, 'url.vet')
@@ -248,16 +248,17 @@ export function siteCard(): Node {
     h(
       'div',
       {
-        fontFamily: OG.serif,
-        fontStyle: 'italic',
-        fontSize: 52,
+        fontFamily: OG.sans,
+        fontWeight: 500,
+        fontSize: 42,
+        letterSpacing: -0.4,
         color: OG.text,
         marginTop: 28,
         alignItems: 'baseline',
-        gap: 14,
+        gap: 11,
       },
       h('div', {}, 'sketchy link? just'),
-      h('div', { position: 'relative' }, 'url.vet', swash(124)),
+      h('div', { position: 'relative' }, 'url.vet', swash(119)),
       h('div', {}, 'it')
     ),
     h(
