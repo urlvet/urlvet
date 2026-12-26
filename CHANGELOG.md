@@ -9,7 +9,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 ### Added
 - llms.txt for AI search and assistants
 
+### Changed
+- Prometheus `/metrics` answers only this host and private networks
+- Chrome runs on its own Docker network with no internet access; dev ports listen on localhost only
+- Docker images build with Go 1.27
+
+### Fixed
+- Screenshots of heavy pages sometimes came out partly blank
+
 ### Security
+- Fixed SSRF in screenshots: pages could show cloud metadata and other internal services
+- Closed the same gap in the TLS, WHOIS and RDAP checks, and blocked more reserved addresses (`[::]`, 6to4, Azure's internal server)
+- Screenshots of similar addresses no longer share a cached image, and cookies don't carry over between them
+- Limits on request size, slow connections, simultaneous screenshots, metric labels and stored reports
+- API errors no longer include internal network details
+- Updated Go and website dependencies with security fixes
 - Updated SvelteKit to 3.4 and its adapters, fixing form-parsing DoS, redirect, XSS and route-config advisories
 
 ## [0.4.0] – 2026-11-05 – Beta

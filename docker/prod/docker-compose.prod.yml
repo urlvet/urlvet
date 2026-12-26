@@ -22,13 +22,24 @@ services:
     restart: unless-stopped
     networks:
       - urlvet-net
+      - urlvet-chrome-net
 
   chrome:
     image: chromedp/headless-shell:latest
     container_name: urlvet-chrome
     restart: unless-stopped
+    # Chrome opens pages anyone submits. It has no route to the internet, the
+    # cache or the cloud metadata service: pages load through the backend's
+    # filtering proxy (server/internal/service/screenshot/proxy.go).
+    # The flag stops WebRTC from sending UDP around that proxy.
+    command: ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Docker's default of 64 MB is too little for Chrome: on heavy pages it runs
+    # out, leaving parts of the screenshot blank or crashing.
+    shm_size: 512mb
     networks:
-      - urlvet-net
+      - urlvet-chrome-net
 
   web:
     build:
@@ -65,6 +76,9 @@ services:
 networks:
   urlvet-net:
     driver: bridge
+  urlvet-chrome-net:
+    driver: bridge
+    internal: true
 
 volumes:
   valkey_data:

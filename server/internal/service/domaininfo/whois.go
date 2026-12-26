@@ -1,14 +1,44 @@
 package domaininfo
 
 import (
+	"context"
+	"io"
+	"net"
 	"time"
 
 	"github.com/likexian/whois"
 	whoisparser "github.com/likexian/whois-parser"
+	"github.com/urlvet/urlvet/internal/service/checks"
 )
 
+const whoisTimeout = 10 * time.Second
+
+// whoisDialer connects to WHOIS servers. The library follows whatever referral
+// server a WHOIS answer names, so the address can't be trusted: private
+// addresses are refused and the size of the answer is bounded.
+type whoisDialer struct{}
+
+func (whoisDialer) Dial(network, addr string) (net.Conn, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), whoisTimeout)
+	defer cancel()
+	conn, err := checks.SafeDialContext(&net.Dialer{Timeout: whoisTimeout})(ctx, network, addr)
+	if err != nil {
+		return nil, err
+	}
+	return &limitedConn{Conn: conn, r: io.LimitReader(conn, maxResponseSize)}, nil
+}
+
+type limitedConn struct {
+	net.Conn
+	r io.Reader
+}
+
+func (c *limitedConn) Read(p []byte) (int, error) { return c.r.Read(p) }
+
+var whoisClient = whois.NewClient().SetDialer(whoisDialer{}).SetTimeout(whoisTimeout)
+
 func GetWhoisData(domain string) (*RegistrationData, error) {
-	raw, err := whois.Whois(domain)
+	raw, err := whoisClient.Whois(domain)
 	if err != nil {
 		return nil, err
 	}

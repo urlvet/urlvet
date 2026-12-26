@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/urlvet/urlvet/internal/logger"
 	"github.com/urlvet/urlvet/internal/service/checks"
 	"github.com/urlvet/urlvet/internal/service/domaininfo"
 )
@@ -39,10 +40,8 @@ func DomainInfoHandler(c *gin.Context) {
 
 	domainInfo, err := domaininfo.Lookup(domain)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":  "domainInfo lookup failed",
-			"detail": err.Error(),
-		})
+		logger.Warn("domain info lookup failed", "err", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "domainInfo lookup failed"})
 		return
 	}
 

@@ -181,7 +181,7 @@ A link on a URL shortener, as opposed to the shortener's own homepage. url.vet f
 The label directly to the left of the TLD. In `mail.google.com`, the SLD is `google`. url.vet's typosquatting check compares the SLD against known brand names.
 
 **SSRF (Server-Side Request Forgery)**
-An attack where a server is tricked into making HTTP requests to internal or private network addresses on behalf of an attacker. url.vet blocks SSRF by rejecting URLs that resolve to private IP ranges (RFC 1918, loopback, link-local) before fetching.
+An attack where a server is tricked into making HTTP requests to internal or private network addresses on behalf of an attacker. url.vet blocks SSRF by checking the address of every connection as it is opened, for its own fetches and for everything Chrome loads. See [security.md](security.md#ssrf-protection).
 
 **Signal**
 A single, binary or graded indicator produced by one check — e.g. "domain registered 3 days ago" or "HSTS present". url.vet produces 39 signals across 7 categories. Each signal maps to one or more reasons.

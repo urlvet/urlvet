@@ -14,8 +14,10 @@ services:
       - ../../server/.air.toml:/app/.air.toml:ro
       # Optional: mount screenshots to host for easy viewing/debug
       - urlvet_screenshots:/app/tmp/screenshots
+    # Dev ports are for this machine only: the dev server and cache aren't
+    # built to face a network.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       valkey:
         condition: service_healthy
@@ -23,13 +25,24 @@ services:
         condition: service_started
     networks:
       - urlvet-dev-net
+      - urlvet-dev-chrome-net
   
   chrome:
     image: chromedp/headless-shell:latest
     container_name: urlvet-chrome-dev
     restart: unless-stopped
+    # Chrome opens pages anyone submits. It has no route to the internet, the
+    # cache or the cloud metadata service: pages load through the backend's
+    # filtering proxy (server/internal/service/screenshot/proxy.go).
+    # The flag stops WebRTC from sending UDP around that proxy.
+    command: ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Docker's default of 64 MB is too little for Chrome: on heavy pages it runs
+    # out, leaving parts of the screenshot blank or crashing.
+    shm_size: 512mb
     networks:
-      - urlvet-dev-net
+      - urlvet-dev-chrome-net
 
   web:
     build:
@@ -44,7 +57,7 @@ services:
       - ../../web/website:/app      # mount svelte source for hot reload
       - /app/node_modules          # keep container's node_modules (avoid host fs issues)
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     networks:
       - urlvet-dev-net
 
@@ -54,7 +67,7 @@ services:
     environment:
       REDISCLI_AUTH: "${CACHE_PASSWORD}"
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - valkey_dev_data:/data
     command: >
@@ -73,6 +86,9 @@ services:
 networks:
   urlvet-dev-net:
     driver: bridge
+  urlvet-dev-chrome-net:
+    driver: bridge
+    internal: true
 
 volumes:
   valkey_dev_data:

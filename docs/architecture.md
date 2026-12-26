@@ -10,7 +10,7 @@ url.vet is a real-time URL analysis engine. When a URL is submitted — via the 
 
 ![url.vet Architecture](../assets/architecture.png)
 
-Four containerized services run on a shared Docker bridge network (`urlvet-net`). The Go backend is the **only** service that makes outbound calls — the frontend, Chrome, and cache are strictly internal.
+Four containerized services run on Docker bridge networks: `urlvet-net`, and an internal one (`urlvet-chrome-net`) that holds only Chrome and the backend. The Go backend is the **only** service that makes outbound calls — the frontend, Chrome, and cache are strictly internal. Chrome loads pages through a filtering proxy inside the backend (see [security.md](security.md#ssrf-protection)).
 
 | Service | Container | Role | Port |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Client
   │  GET /api/v1/analyze?url=...
   ▼
 Go Backend
-  ├─ 1. Validate & normalize URL (add scheme if missing, keep the #fragment, reject private IPs)
+  ├─ 1. Validate & normalize URL (add scheme if missing, keep the #fragment)
   ├─ 2. Check Valkey cache
   │      └─ HIT  → return full cached result immediately (sub-millisecond)
   │      └─ MISS → continue

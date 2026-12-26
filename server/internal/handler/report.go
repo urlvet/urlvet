@@ -21,7 +21,9 @@ import (
 
 const (
 	defaultReportsFile = "data/reports.jsonl"
-	reportTimeLayout   = "2006-01-02 15:04:05"
+	// maxReportsSize stops anonymous reports from filling the disk.
+	maxReportsSize   = 20 << 20
+	reportTimeLayout = "2006-01-02 15:04:05"
 )
 
 // ist is India Standard Time. A fixed zone (India has no DST) avoids depending
@@ -199,6 +201,9 @@ func appendReport(line []byte) error {
 	defer reportsMu.Unlock()
 
 	path := reportsFilePath()
+	if info, err := os.Stat(path); err == nil && info.Size() >= maxReportsSize {
+		return errors.New("reports file is full; resolve and delete old reports")
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}

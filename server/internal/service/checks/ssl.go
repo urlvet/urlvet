@@ -2,11 +2,9 @@ package checks
 
 import (
 	"crypto/sha256"
-	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 )
@@ -38,9 +36,7 @@ func AnalyzeSSLCert(domain string) SSLCertResult {
 	res := SSLCertResult{Domain: domain}
 
 	// dial with timeout
-	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 5 * time.Second}, "tcp", domain+":443", &tls.Config{
-		InsecureSkipVerify: true, // we validate chain manually
-	})
+	conn, err := dialTLS(domain)
 	if err != nil {
 		res.HasTLS = false
 		res.Reasons = append(res.Reasons, fmt.Sprintf("TLS connection failed: %v", err))

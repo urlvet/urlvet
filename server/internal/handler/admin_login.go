@@ -8,12 +8,15 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/urlvet/urlvet/internal/admintoken"
 	"golang.org/x/crypto/argon2"
 )
+
+var loginMu sync.Mutex
 
 type adminLoginRequest struct {
 	Password string `json:"password" binding:"required"`
@@ -34,7 +37,12 @@ func AdminLoginHandler(c *gin.Context) {
 		return
 	}
 
-	if err := verifyArgon2id(req.Password, hash); err != nil {
+	// One at a time: each check takes 64 MB, so parallel guesses from many
+	// addresses could exhaust memory.
+	loginMu.Lock()
+	err := verifyArgon2id(req.Password, hash)
+	loginMu.Unlock()
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid password"})
 		return
 	}

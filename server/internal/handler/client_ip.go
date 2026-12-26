@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"net/http"
 	"net/netip"
 	"os"
 	"strings"
@@ -151,4 +152,16 @@ func inPrefixes(prefixes []netip.Prefix, ip netip.Addr) bool {
 		}
 	}
 	return false
+}
+
+// privateClientsOnly hides a route from the internet. It looks at the resolved
+// client IP, not the peer: behind a reverse proxy on this host every peer is
+// private.
+func privateClientsOnly(c *gin.Context) {
+	ip, err := netip.ParseAddr(c.ClientIP())
+	if err != nil || !(ip.Unmap().IsLoopback() || ip.Unmap().IsPrivate()) {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
+	c.Next()
 }

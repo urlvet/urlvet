@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
@@ -49,11 +48,11 @@ func CheckHTTPCombined(rawURL string) (CombinedHTTPResult, error) {
 		TLSClientConfig:       &tls.Config{InsecureSkipVerify: true},
 		ResponseHeaderTimeout: 800 * time.Millisecond, // Max time to wait for response headers per request
 		ExpectContinueTimeout: 500 * time.Millisecond,
-		IdleConnTimeout:       90 * time.Second,
+		IdleConnTimeout:       idleConnTimeout,
 		DisableKeepAlives:     false, // Keep connections alive for redirects
 		MaxIdleConns:          10,
 		MaxIdleConnsPerHost:   2,
-		DialContext: ssrfSafeDialContext(&net.Dialer{
+		DialContext: SafeDialContext(&net.Dialer{
 			Timeout:   300 * time.Millisecond, // Connection timeout
 			KeepAlive: 30 * time.Second,
 		}),
@@ -105,12 +104,10 @@ func CheckHTTPCombined(rawURL string) (CombinedHTTPResult, error) {
 		return result, fmt.Errorf("failed to create HEAD request: %v", err)
 	}
 
-	var usedGET bool
 	resp, err := client.Do(req)
 	if err != nil {
 		// Fallback to GET if HEAD fails. Start the chain over, so hops from the
 		// failed HEAD attempt aren't counted twice.
-		usedGET = true
 		redirects = nil
 		hstsKnown = false
 		result.SupportsHSTS = false
@@ -125,12 +122,8 @@ func CheckHTTPCombined(rawURL string) (CombinedHTTPResult, error) {
 	}
 	defer resp.Body.Close()
 
-	// For GET requests, immediately discard body - we only need headers
-	// This prevents waiting for slow servers to send body data
-	// HEAD requests shouldn't have a body, but be safe
-	if usedGET && resp.Body != nil {
-		io.Copy(io.Discard, resp.Body)
-	}
+	// Only the headers matter, so the body is closed unread: a hostile server
+	// could otherwise stream data at us until the timeout.
 
 	// Build redirect chain
 	chain := append([]string{rawURL}, redirects...)
@@ -180,9 +173,6 @@ func CheckHTTPCombined(rawURL string) (CombinedHTTPResult, error) {
 				hstsResp, err := client.Do(hstsReq)
 				if err == nil {
 					_, result.SupportsHSTS = hstsResp.Header["Strict-Transport-Security"]
-					if hstsResp.Body != nil {
-						io.Copy(io.Discard, hstsResp.Body) // Discard body
-					}
 					hstsResp.Body.Close()
 				}
 			}

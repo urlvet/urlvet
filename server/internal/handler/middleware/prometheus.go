@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"net/http"
 	"strconv"
 	"time"
 
@@ -17,10 +18,17 @@ func PrometheusMiddleware() gin.HandlerFunc {
 
 		path := c.FullPath() // matched route pattern, e.g. /api/v1/analyze
 		if path == "" {
-			path = c.Request.URL.Path // fallback for unmatched routes
+			// Never the raw path: each new label value is kept in memory
+			// forever, so made-up paths could exhaust it.
+			path = "unmatched"
 		}
 		status := strconv.Itoa(c.Writer.Status())
 		method := c.Request.Method
+		switch method {
+		case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodOptions:
+		default:
+			method = "other" // clients can send any word as a method
+		}
 
 		metrics.HTTPRequests.WithLabelValues(method, path, status).Inc()
 		metrics.HTTPDuration.WithLabelValues(method, path).Observe(elapsed)
