@@ -43,7 +43,8 @@
   "overrides": {
     "cookie": ">=0.7.0",
     "fflate": "^0.8.3",
-    "glob": "^14.0.2"
+    "glob": "^14.0.2",
+    "tar": "^8.2.1"
   },
   "imports": {
     "#lib/*": "./src/lib/*"
