@@ -16,13 +16,13 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · **한국어** · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · **한국어** · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@
 
 ## 직접 살펴보기
 
-![피싱 탐지 데모](assets/demo.gif)
+![피싱 탐지 데모](../../assets/demo.gif)
 
 **[url.vet](https://url.vet)** 에서 사용해 보세요. 무료이고 계정도 필요 없습니다.
 
@@ -66,7 +66,7 @@ make start
 
 **4. 브라우저에서 [localhost:3000](http://localhost:3000)을 열고** 링크를 검사해 보세요.
 
-이런 작업이 처음이라면 [설치 가이드](docs/ko/setup.md)를 보세요. Windows를 포함해 모든 단계를 설명합니다. 문제가 생기면 [문제 해결](docs/ko/troubleshooting.md)을 참고하세요. 다른 사람이 인터넷으로 접속해 사용하게 하려면 [배포](docs/ko/deployment.md)를 보세요.
+이런 작업이 처음이라면 [설치 가이드](../ko/setup.md)를 보세요. Windows를 포함해 모든 단계를 설명합니다. 문제가 생기면 [문제 해결](../ko/troubleshooting.md)을 참고하세요. 다른 사람이 인터넷으로 접속해 사용하게 하려면 [배포](../ko/deployment.md)를 보세요.
 
 
 ## 제공하는 기능
@@ -142,7 +142,7 @@ curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 }
 ```
 
-반환되는 모든 내용은 [API 레퍼런스](docs/ko/api.md)에서 볼 수 있습니다.
+반환되는 모든 내용은 [API 레퍼런스](../ko/api.md)에서 볼 수 있습니다.
 
 
 ## 작동 방식
@@ -169,9 +169,9 @@ url.vet이 아무것도 모르는 링크는 중간인 50점에서 시작합니�
 | **페이지** | 비밀번호나 카드 정보를 요구하는 양식, 주소와 맞지 않는 브랜드 이름, 숨겨진 요소, 프로그램 다운로드 |
 | **알려진 악성 링크 목록** | PhishTank, 그리고 켜져 있다면 URLhaus, OpenPhish, Google |
 
-AI가 판정하지 않습니다. 모든 점수는 사람이 읽을 수 있는 규칙에서 나오므로 url.vet은 언제나 이유를 말해 줄 수 있습니다. [전체 검사 목록](docs/ko/architecture.md#urlvet이-확인하는-것)에서 39가지 신호를 모두 설명합니다.
+AI가 판정하지 않습니다. 모든 점수는 사람이 읽을 수 있는 규칙에서 나오므로 url.vet은 언제나 이유를 말해 줄 수 있습니다. [전체 검사 목록](../ko/architecture.md#urlvet이-확인하는-것)에서 39가지 신호를 모두 설명합니다.
 
-![url.vet 검사 과정](assets/ko/pipeline.png)
+![url.vet 검사 과정](../../assets/ko/pipeline.png)
 
 
 ## 한계
@@ -184,7 +184,7 @@ AI가 판정하지 않습니다. 모든 점수는 사람이 읽을 수 있는 �
 
 url.vet은 Docker에서 함께 실행되는 네 개의 프로그램으로 이루어져 있습니다.
 
-![url.vet 구조](assets/ko/architecture.png)
+![url.vet 구조](../../assets/ko/architecture.png)
 
 | 구성 요소 | 하는 일 |
 |---|---|
@@ -193,32 +193,32 @@ url.vet은 Docker에서 함께 실행되는 네 개의 프로그램으로 이루
 | **Chrome** (`urlvet-chrome`) | 페이지 스크린샷을 찍습니다. 스스로는 인터넷에 접속할 수 없고, 불러오는 모든 것이 백엔드의 안전 필터를 거칩니다 |
 | **캐시** (`urlvet-valkey`) | 결과를 24시간 동안 기억합니다. 그래서 같은 링크를 다시 검사하면 바로 결과가 나옵니다 |
 
-더 자세한 내용은 [url.vet의 작동 방식](docs/ko/architecture.md)에서 다룹니다.
+더 자세한 내용은 [url.vet의 작동 방식](../ko/architecture.md)에서 다룹니다.
 
 
 ## 문서
 
 | 하고 싶은 일 | 읽을 문서 |
 |---|---|
-| 내 컴퓨터에서 실행하기 | [설치](docs/ko/setup.md) |
-| 다른 사람도 쓸 수 있게 서버에 올리기 | [배포](docs/ko/deployment.md) |
-| 문제 해결하기 | [문제 해결](docs/ko/troubleshooting.md) |
-| 설정 바꾸기 | [설정](docs/ko/configuration.md) |
-| 관리자 비밀번호 정하기 | [보안](docs/ko/security.md) |
-| 백업하기, 로그 보기 | [유지 관리](docs/ko/maintenance.md) |
-| 어떻게 판정하는지 이해하기 | [작동 방식](docs/ko/architecture.md) |
-| 용어 찾아보기 | [용어집](docs/ko/glossary.md) |
-| 내 프로그램에서 사용하기 | [API 레퍼런스](docs/ko/api.md) |
-| Chrome에 추가하기 | [Chrome 확장 프로그램](docs/ko/chrome-extension.md) |
-| 속도나 설계 이유 알아보기 | [성능](docs/ko/performance.md) · [설계 결정](docs/ko/design-decisions.md) |
-| 테스트 실행하기 | [테스트](docs/ko/testing.md) |
+| 내 컴퓨터에서 실행하기 | [설치](../ko/setup.md) |
+| 다른 사람도 쓸 수 있게 서버에 올리기 | [배포](../ko/deployment.md) |
+| 문제 해결하기 | [문제 해결](../ko/troubleshooting.md) |
+| 설정 바꾸기 | [설정](../ko/configuration.md) |
+| 관리자 비밀번호 정하기 | [보안](../ko/security.md) |
+| 백업하기, 로그 보기 | [유지 관리](../ko/maintenance.md) |
+| 어떻게 판정하는지 이해하기 | [작동 방식](../ko/architecture.md) |
+| 용어 찾아보기 | [용어집](../ko/glossary.md) |
+| 내 프로그램에서 사용하기 | [API 레퍼런스](../ko/api.md) |
+| Chrome에 추가하기 | [Chrome 확장 프로그램](../ko/chrome-extension.md) |
+| 속도나 설계 이유 알아보기 | [성능](../ko/performance.md) · [설계 결정](../ko/design-decisions.md) |
+| 테스트 실행하기 | [테스트](../ko/testing.md) |
 
 브라우저에서 API를 사용해 보세요: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## 인용
 
-학술 활동이나 연구에 이 프로젝트를 사용했다면 인용해 주세요. 방법은 [CITATION.cff](CITATION.cff)에 있습니다.
+학술 활동이나 연구에 이 프로젝트를 사용했다면 인용해 주세요. 방법은 [CITATION.cff](../../CITATION.cff)에 있습니다.
 
 ## 라이선스
 
@@ -226,17 +226,17 @@ Copyright (C) 2021–2026 Abhishek K P
 
 두 가지 라이선스 중에서 선택할 수 있습니다.
 
-- **무료:** [GNU Affero General Public License v3.0](LICENSE)(AGPL-3.0). url.vet을 무료로 사용하고, 수정하고, 호스팅할 수 있습니다. 수정한 버전을 인터넷으로 다른 사람에게 제공한다면 그 사람들에게 소스 코드를 공개해야 합니다.
-- **상업용:** 수정 내용을 공개할 수 없는 회사를 위한 유료 [라이선스](COMMERCIAL.md)입니다.
+- **무료:** [GNU Affero General Public License v3.0](../../LICENSE)(AGPL-3.0). url.vet을 무료로 사용하고, 수정하고, 호스팅할 수 있습니다. 수정한 버전을 인터넷으로 다른 사람에게 제공한다면 그 사람들에게 소스 코드를 공개해야 합니다.
+- **상업용:** 수정 내용을 공개할 수 없는 회사를 위한 유료 [라이선스](../../COMMERCIAL.md)입니다.
 
-쉬운 한국어 설명은 [라이선스 안내](docs/ko/licensing.md)에 있습니다.
+쉬운 한국어 설명은 [라이선스 안내](../ko/licensing.md)에 있습니다.
 
 
 ## 기여하기
 
 - 버그를 찾으셨나요? → [이슈 열기](https://github.com/urlvet/urlvet/issues)
 - 질문이나 아이디어가 있으신가요? → [토론 시작하기](https://github.com/urlvet/urlvet/discussions)
-- 돕고 싶으신가요? → [기여 가이드](docs/ko/contributing.md). 프로그래머가 아니어도 괜찮습니다
+- 돕고 싶으신가요? → [기여 가이드](../ko/contributing.md). 프로그래머가 아니어도 괜찮습니다
 
 이 프로젝트가 도움이 되었다면 GitHub에서 별(star)을 눌러 주세요.
 

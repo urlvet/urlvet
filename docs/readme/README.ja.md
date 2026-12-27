@@ -16,13 +16,13 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **日本語** · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **日本語** · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@
 
 ## 動作の様子
 
-![フィッシング検出のデモ](assets/demo.gif)
+![フィッシング検出のデモ](../../assets/demo.gif)
 
 **[url.vet](https://url.vet)** で試せます。無料で、アカウントも必要ありません。
 
@@ -66,7 +66,7 @@ make start
 
 **4. ブラウザで [localhost:3000](http://localhost:3000) を開き、** リンクをチェックしてみましょう。
 
-初めての方は、[セットアップガイド](docs/ja/setup.md)をご覧ください。Windows での方法も含め、すべての手順を説明しています。うまくいかないときは[トラブルシューティング](docs/ja/troubleshooting.md)を、インターネット経由でほかの人にも使ってもらうには[デプロイ](docs/ja/deployment.md)をご覧ください。
+初めての方は、[セットアップガイド](../ja/setup.md)をご覧ください。Windows での方法も含め、すべての手順を説明しています。うまくいかないときは[トラブルシューティング](../ja/troubleshooting.md)を、インターネット経由でほかの人にも使ってもらうには[デプロイ](../ja/deployment.md)をご覧ください。
 
 
 ## できること
@@ -142,7 +142,7 @@ curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 }
 ```
 
-返ってくる内容の全体は、[API リファレンス](docs/ja/api.md)をご覧ください。
+返ってくる内容の全体は、[API リファレンス](../ja/api.md)をご覧ください。
 
 
 ## 仕組み
@@ -169,9 +169,9 @@ url.vet が何も情報を持たないリンクは、真ん中の 50 から始�
 | **ページ** | パスワードやカード情報を求めるフォーム、アドレスと合わないブランド名、隠された部分、プログラムのダウンロード |
 | **既知の危険なリンクのリスト** | PhishTank。有効にすれば URLhaus、OpenPhish、Google も使えます |
 
-判定を AI に任せることはありません。ポイントはすべて、人が読めるルールに基づいています。だから url.vet は、いつでも理由を説明できるのです。39 のサインは、[チェック内容の一覧](docs/ja/architecture.md#urlvet-がチェックする内容)ですべて説明しています。
+判定を AI に任せることはありません。ポイントはすべて、人が読めるルールに基づいています。だから url.vet は、いつでも理由を説明できるのです。39 のサインは、[チェック内容の一覧](../ja/architecture.md#urlvet-がチェックする内容)ですべて説明しています。
 
-![url.vet のスキャンの流れ](assets/ja/pipeline.png)
+![url.vet のスキャンの流れ](../../assets/ja/pipeline.png)
 
 
 ## できないこと
@@ -184,7 +184,7 @@ url.vet が何も情報を持たないリンクは、真ん中の 50 から始�
 
 url.vet は、Docker で一緒に動く 4 つのプログラムでできています。
 
-![url.vet の構成図](assets/ja/architecture.png)
+![url.vet の構成図](../../assets/ja/architecture.png)
 
 | 部分 | 役割 |
 |---|---|
@@ -193,32 +193,32 @@ url.vet は、Docker で一緒に動く 4 つのプログラムでできてい�
 | **Chrome**（`urlvet-chrome`） | ページの画像を撮ります。直接インターネットにはつながらず、読み込むものはすべてバックエンドの安全フィルターを通ります |
 | **キャッシュ**（`urlvet-valkey`） | 結果を 24 時間覚えておくので、同じリンクをもう一度チェックするとすぐに結果が出ます |
 
-詳しくは [url.vet の仕組み](docs/ja/architecture.md)をご覧ください。
+詳しくは [url.vet の仕組み](../ja/architecture.md)をご覧ください。
 
 
 ## ドキュメント
 
 | やりたいこと | 読むページ |
 |---|---|
-| 自分のパソコンで動かす | [セットアップ](docs/ja/setup.md) |
-| サーバーに置いてほかの人に使ってもらう | [デプロイ](docs/ja/deployment.md) |
-| 問題を解決する | [トラブルシューティング](docs/ja/troubleshooting.md) |
-| 設定を変える | [設定](docs/ja/configuration.md) |
-| 管理者パスワードを設定する | [セキュリティ](docs/ja/security.md) |
-| バックアップを取る、ログを読む | [メンテナンス](docs/ja/maintenance.md) |
-| 判定の仕組みを知る | [仕組み](docs/ja/architecture.md) |
-| 言葉の意味を調べる | [用語集](docs/ja/glossary.md) |
-| 自分のプログラムから使う | [API リファレンス](docs/ja/api.md) |
-| Chrome に追加する | [Chrome 拡張機能](docs/ja/chrome-extension.md) |
-| 速さや、設計の理由を知る | [パフォーマンス](docs/ja/performance.md) · [設計上の判断](docs/ja/design-decisions.md) |
-| テストを実行する | [テスト](docs/ja/testing.md) |
+| 自分のパソコンで動かす | [セットアップ](../ja/setup.md) |
+| サーバーに置いてほかの人に使ってもらう | [デプロイ](../ja/deployment.md) |
+| 問題を解決する | [トラブルシューティング](../ja/troubleshooting.md) |
+| 設定を変える | [設定](../ja/configuration.md) |
+| 管理者パスワードを設定する | [セキュリティ](../ja/security.md) |
+| バックアップを取る、ログを読む | [メンテナンス](../ja/maintenance.md) |
+| 判定の仕組みを知る | [仕組み](../ja/architecture.md) |
+| 言葉の意味を調べる | [用語集](../ja/glossary.md) |
+| 自分のプログラムから使う | [API リファレンス](../ja/api.md) |
+| Chrome に追加する | [Chrome 拡張機能](../ja/chrome-extension.md) |
+| 速さや、設計の理由を知る | [パフォーマンス](../ja/performance.md) · [設計上の判断](../ja/design-decisions.md) |
+| テストを実行する | [テスト](../ja/testing.md) |
 
 API はブラウザで試せます： [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## 引用
 
-学術研究などでこのプロジェクトを使った場合は、引用をお願いします。[CITATION.cff](CITATION.cff) をご覧ください。
+学術研究などでこのプロジェクトを使った場合は、引用をお願いします。[CITATION.cff](../../CITATION.cff) をご覧ください。
 
 ## ライセンス
 
@@ -226,17 +226,17 @@ Copyright (C) 2021–2026 Abhishek K P
 
 次の 2 つのライセンスから選べます。
 
-- **無料：** [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）。url.vet を無料で使い、変更し、運用できます。変更したものをインターネット経由でほかの人に提供する場合は、そのソースコードを利用者に公開しなければなりません。
-- **商用：** 変更内容を公開できない会社向けの、有料の[ライセンス](COMMERCIAL.md)（英語）です。
+- **無料：** [GNU Affero General Public License v3.0](../../LICENSE)（AGPL-3.0）。url.vet を無料で使い、変更し、運用できます。変更したものをインターネット経由でほかの人に提供する場合は、そのソースコードを利用者に公開しなければなりません。
+- **商用：** 変更内容を公開できない会社向けの、有料の[ライセンス](../../COMMERCIAL.md)（英語）です。
 
-どちらのライセンスも、[ライセンスについて](docs/ja/licensing.md)のページでわかりやすく説明しています。
+どちらのライセンスも、[ライセンスについて](../ja/licensing.md)のページでわかりやすく説明しています。
 
 
 ## コントリビュート
 
 - バグを見つけた → [Issue を作成](https://github.com/urlvet/urlvet/issues)
 - 質問やアイデアがある → [Discussions で話す](https://github.com/urlvet/urlvet/discussions)
-- 手伝いたい → [コントリビューションガイド](docs/ja/contributing.md)。プログラマーでなくてもかまいません
+- 手伝いたい → [コントリビューションガイド](../ja/contributing.md)。プログラマーでなくてもかまいません
 
 このプロジェクトが役に立ったら、ぜひスターをお願いします。
 

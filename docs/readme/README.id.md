@@ -16,13 +16,13 @@ Tidak yakin sebuah tautan aman? Tempelkan ke url.vet. url.vet mengunjungi halama
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![Lisensi](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![Lisensi](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![Bintang GitHub](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Commit terakhir](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · **Bahasa Indonesia** · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · **Bahasa Indonesia** · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@ Tidak yakin sebuah tautan aman? Tempelkan ke url.vet. url.vet mengunjungi halama
 
 ## Lihat cara pakainya
 
-![Demo deteksi phishing](assets/demo.gif)
+![Demo deteksi phishing](../../assets/demo.gif)
 
 Coba di **[url.vet](https://url.vet)**. Gratis, dan Anda tidak perlu punya akun.
 
@@ -66,7 +66,7 @@ make start
 
 **4. Buka [localhost:3000](http://localhost:3000)** di browser Anda dan periksa sebuah tautan.
 
-Baru pertama kali? [Panduan instalasi](docs/id/setup.md) menjelaskan setiap langkah, termasuk untuk Windows. Jika ada yang tidak berjalan, lihat [Pemecahan masalah](docs/id/troubleshooting.md). Agar orang lain bisa memakai salinan Anda lewat internet, lihat [Deployment](docs/id/deployment.md).
+Baru pertama kali? [Panduan instalasi](../id/setup.md) menjelaskan setiap langkah, termasuk untuk Windows. Jika ada yang tidak berjalan, lihat [Pemecahan masalah](../id/troubleshooting.md). Agar orang lain bisa memakai salinan Anda lewat internet, lihat [Deployment](../id/deployment.md).
 
 
 ## Yang Anda dapatkan
@@ -142,7 +142,7 @@ Anda akan menerima kesimpulan dan alasannya, di dalam `result`. Ini contoh yang 
 }
 ```
 
-Lihat [Referensi API](docs/id/api.md) untuk semua yang dikembalikannya.
+Lihat [Referensi API](../id/api.md) untuk semua yang dikembalikannya.
 
 
 ## Cara kerja
@@ -169,9 +169,9 @@ Inilah yang dilihatnya:
 | **Halaman** | Formulir yang meminta kata sandi atau data kartu, nama merek yang tidak cocok dengan alamatnya, bagian tersembunyi, unduhan program |
 | **Daftar tautan berbahaya yang sudah dikenal** | PhishTank, ditambah URLhaus, OpenPhish, dan Google jika diaktifkan |
 
-Tidak ada AI yang menentukan kesimpulan. Setiap poin berasal dari aturan yang bisa dibaca orang, jadi url.vet selalu bisa memberi tahu Anda alasannya. [Daftar lengkap pemeriksaan](docs/id/architecture.md#yang-diperiksa-urlvet) menjelaskan semua 39 tanda.
+Tidak ada AI yang menentukan kesimpulan. Setiap poin berasal dari aturan yang bisa dibaca orang, jadi url.vet selalu bisa memberi tahu Anda alasannya. [Daftar lengkap pemeriksaan](../id/architecture.md#yang-diperiksa-urlvet) menjelaskan semua 39 tanda.
 
-![Alur pemindaian url.vet](assets/id/pipeline.png)
+![Alur pemindaian url.vet](../../assets/id/pipeline.png)
 
 
 ## Yang tidak bisa dilakukannya
@@ -184,7 +184,7 @@ Tidak ada AI yang menentukan kesimpulan. Setiap poin berasal dari aturan yang bi
 
 url.vet terdiri dari empat program yang berjalan bersama di Docker:
 
-![Arsitektur url.vet](assets/id/architecture.png)
+![Arsitektur url.vet](../../assets/id/architecture.png)
 
 | Bagian | Fungsinya |
 |---|---|
@@ -193,32 +193,32 @@ url.vet terdiri dari empat program yang berjalan bersama di Docker:
 | **Chrome** (`urlvet-chrome`) | Mengambil gambar halaman. Chrome ini tidak punya akses internet sendiri: semua yang dimuatnya melewati filter keamanan di backend |
 | **Cache** (`urlvet-valkey`) | Mengingat hasil selama 24 jam, jadi memeriksa tautan yang sama lagi langsung selesai |
 
-[Cara kerja url.vet](docs/id/architecture.md) membahasnya lebih rinci.
+[Cara kerja url.vet](../id/architecture.md) membahasnya lebih rinci.
 
 
 ## Dokumentasi
 
 | Saya ingin… | Baca ini |
 |---|---|
-| Menjalankannya di komputer saya sendiri | [Instalasi](docs/id/setup.md) |
-| Memasangnya di server untuk orang lain | [Deployment](docs/id/deployment.md) |
-| Memperbaiki masalah | [Pemecahan masalah](docs/id/troubleshooting.md) |
-| Mengubah pengaturan | [Konfigurasi](docs/id/configuration.md) |
-| Mengatur kata sandi admin | [Keamanan](docs/id/security.md) |
-| Membuat cadangan, membaca log | [Pemeliharaan](docs/id/maintenance.md) |
-| Memahami cara url.vet memutuskan | [Cara kerja](docs/id/architecture.md) |
-| Mencari arti sebuah istilah | [Glosarium](docs/id/glossary.md) |
-| Memakainya dari program saya | [Referensi API](docs/id/api.md) |
-| Menambahkannya ke Chrome | [Ekstensi Chrome](docs/id/chrome-extension.md) |
-| Mengetahui kecepatannya, atau alasan di baliknya | [Performa](docs/id/performance.md) · [Keputusan desain](docs/id/design-decisions.md) |
-| Menjalankan tes | [Pengujian](docs/id/testing.md) |
+| Menjalankannya di komputer saya sendiri | [Instalasi](../id/setup.md) |
+| Memasangnya di server untuk orang lain | [Deployment](../id/deployment.md) |
+| Memperbaiki masalah | [Pemecahan masalah](../id/troubleshooting.md) |
+| Mengubah pengaturan | [Konfigurasi](../id/configuration.md) |
+| Mengatur kata sandi admin | [Keamanan](../id/security.md) |
+| Membuat cadangan, membaca log | [Pemeliharaan](../id/maintenance.md) |
+| Memahami cara url.vet memutuskan | [Cara kerja](../id/architecture.md) |
+| Mencari arti sebuah istilah | [Glosarium](../id/glossary.md) |
+| Memakainya dari program saya | [Referensi API](../id/api.md) |
+| Menambahkannya ke Chrome | [Ekstensi Chrome](../id/chrome-extension.md) |
+| Mengetahui kecepatannya, atau alasan di baliknya | [Performa](../id/performance.md) · [Keputusan desain](../id/design-decisions.md) |
+| Menjalankan tes | [Pengujian](../id/testing.md) |
 
 Coba API-nya di browser Anda: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Sitasi
 
-Jika Anda memakai proyek ini dalam karya akademis atau penelitian, mohon cantumkan sitasinya. Lihat [CITATION.cff](CITATION.cff).
+Jika Anda memakai proyek ini dalam karya akademis atau penelitian, mohon cantumkan sitasinya. Lihat [CITATION.cff](../../CITATION.cff).
 
 ## Lisensi
 
@@ -226,17 +226,17 @@ Hak Cipta (C) 2021–2026 Abhishek K P
 
 Anda bisa memilih salah satu dari dua lisensi:
 
-- **Gratis:** [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Anda boleh memakai, mengubah, dan menghosting url.vet secara gratis. Jika Anda menyediakan versi yang sudah diubah kepada orang lain lewat internet, Anda wajib membagikan kode sumbernya kepada mereka.
-- **Komersial:** [lisensi](COMMERCIAL.md) berbayar untuk perusahaan yang tidak bisa membagikan perubahannya.
+- **Gratis:** [GNU Affero General Public License v3.0](../../LICENSE) (AGPL-3.0). Anda boleh memakai, mengubah, dan menghosting url.vet secara gratis. Jika Anda menyediakan versi yang sudah diubah kepada orang lain lewat internet, Anda wajib membagikan kode sumbernya kepada mereka.
+- **Komersial:** [lisensi](../../COMMERCIAL.md) berbayar untuk perusahaan yang tidak bisa membagikan perubahannya.
 
-[Penjelasan lisensi](docs/id/licensing.md) menerangkan keduanya dalam bahasa Indonesia yang sederhana.
+[Penjelasan lisensi](../id/licensing.md) menerangkan keduanya dalam bahasa Indonesia yang sederhana.
 
 
 ## Berkontribusi
 
 - Menemukan bug? → [Buat issue](https://github.com/urlvet/urlvet/issues)
 - Punya pertanyaan atau ide? → [Mulai diskusi](https://github.com/urlvet/urlvet/discussions)
-- Ingin membantu? → [Panduan kontribusi](docs/id/contributing.md). Anda tidak harus seorang programmer
+- Ingin membantu? → [Panduan kontribusi](../id/contributing.md). Anda tidak harus seorang programmer
 
 Jika proyek ini bermanfaat bagi Anda, pertimbangkan untuk memberinya bintang.
 

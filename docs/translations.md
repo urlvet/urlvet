@@ -14,7 +14,7 @@ English is the original. Each other language has a two-letter code, such as `zh`
 
 | What | English | Chinese |
 |---|---|---|
-| The project's front page | `README.md` | `README.zh.md` |
+| The project's front page | `README.md` | `docs/readme/README.zh.md` |
 | The docs | `docs/` | `docs/zh/`, with the same file names |
 | Contributing | `.github/CONTRIBUTING.md` | `docs/zh/contributing.md` |
 | Security policy | `.github/SECURITY.md` | `docs/zh/security-policy.md` |
@@ -45,7 +45,7 @@ You need [Node.js](https://nodejs.org) 24. The example adds Italian (`it`).
    make check-docs
    ```
 
-3. Translate each page into the file named in the list. For `README.it.md`, keep the `<!-- languages -->` lines from `README.md`: that's where the language links go.
+3. Translate each page into the file named in the list. For `docs/readme/README.it.md`, keep the `<!-- languages -->` lines from `README.md`: that's where the language links go.
 4. Translate the diagrams. Open `assets/architecture.excalidraw` and `assets/pipeline.excalidraw` at [excalidraw.com](https://excalidraw.com), change the text, and save each one in `assets/it/` as both `.excalidraw` and PNG. Use dark mode, with background, at 2x size. Look at the PNG afterwards: missing letters show up as empty boxes.
 5. Add the language links to every page, and record which version of the English you translated:
 

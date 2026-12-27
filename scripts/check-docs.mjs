@@ -31,7 +31,7 @@ const LANGUAGES = {
 // The English pages stay where GitHub and existing links expect them.
 const inDocs = (name) => (lang) => `docs/${lang}/${name}.md`;
 const PAGES = {
-  'README.md': (lang) => `README.${lang}.md`,
+  'README.md': (lang) => `docs/readme/README.${lang}.md`,
   'docs/README.md': inDocs('README'),
   ...Object.fromEntries(
     [

@@ -16,13 +16,13 @@
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@
 
 ## Míralo en acción
 
-![Demostración de la detección de phishing](assets/demo.gif)
+![Demostración de la detección de phishing](../../assets/demo.gif)
 
 Pruébalo en **[url.vet](https://url.vet)**. Es gratis y no necesitas una cuenta.
 
@@ -66,7 +66,7 @@ make start
 
 **4. Abre [localhost:3000](http://localhost:3000)** en tu navegador y comprueba un enlace.
 
-¿Es tu primera vez? La [guía de instalación](docs/es/setup.md) explica cada paso, también para Windows. Si algo sale mal, consulta [Solución de problemas](docs/es/troubleshooting.md). Para que otras personas usen tu copia por internet, consulta [Despliegue](docs/es/deployment.md).
+¿Es tu primera vez? La [guía de instalación](../es/setup.md) explica cada paso, también para Windows. Si algo sale mal, consulta [Solución de problemas](../es/troubleshooting.md). Para que otras personas usen tu copia por internet, consulta [Despliegue](../es/deployment.md).
 
 
 ## Qué obtienes
@@ -142,7 +142,7 @@ Recibes el veredicto y los motivos, dentro de `result`. Este es un ejemplo abrev
 }
 ```
 
-Consulta la [referencia de la API](docs/es/api.md) para ver todo lo que devuelve.
+Consulta la [referencia de la API](../es/api.md) para ver todo lo que devuelve.
 
 
 ## Cómo funciona
@@ -169,9 +169,9 @@ Esto es lo que mira:
 | **La página** | Formularios que piden contraseñas o datos de tarjetas, un nombre de marca que no encaja con la dirección, partes ocultas, descargas de programas |
 | **Listas de enlaces maliciosos conocidos** | PhishTank, además de URLhaus, OpenPhish y Google si están activados |
 
-Ninguna IA decide el veredicto. Cada punto viene de una regla que las personas pueden leer, así que url.vet siempre puede decirte por qué. La [lista completa de comprobaciones](docs/es/architecture.md#qué-comprueba-urlvet) explica las 39 señales.
+Ninguna IA decide el veredicto. Cada punto viene de una regla que las personas pueden leer, así que url.vet siempre puede decirte por qué. La [lista completa de comprobaciones](../es/architecture.md#qué-comprueba-urlvet) explica las 39 señales.
 
-![Proceso de análisis de url.vet](assets/es/pipeline.png)
+![Proceso de análisis de url.vet](../../assets/es/pipeline.png)
 
 
 ## Qué no puede hacer
@@ -184,7 +184,7 @@ Ninguna IA decide el veredicto. Cada punto viene de una regla que las personas p
 
 url.vet está formado por cuatro programas que se ejecutan juntos en Docker:
 
-![Arquitectura de url.vet](assets/es/architecture.png)
+![Arquitectura de url.vet](../../assets/es/architecture.png)
 
 | Parte | Qué hace |
 |---|---|
@@ -193,32 +193,32 @@ url.vet está formado por cuatro programas que se ejecutan juntos en Docker:
 | **Chrome** (`urlvet-chrome`) | Toma la imagen de la página. No tiene acceso propio a internet: todo lo que carga pasa por un filtro de seguridad en el backend |
 | **Caché** (`urlvet-valkey`) | Recuerda los resultados durante 24 horas, así que volver a comprobar el mismo enlace es instantáneo |
 
-[Cómo funciona url.vet](docs/es/architecture.md) lo explica con más detalle.
+[Cómo funciona url.vet](../es/architecture.md) lo explica con más detalle.
 
 
 ## Documentación
 
 | Quiero… | Lee esto |
 |---|---|
-| Ejecutarlo en mi propia computadora | [Instalación](docs/es/setup.md) |
-| Ponerlo en un servidor para otras personas | [Despliegue](docs/es/deployment.md) |
-| Resolver un problema | [Solución de problemas](docs/es/troubleshooting.md) |
-| Cambiar un ajuste | [Configuración](docs/es/configuration.md) |
-| Establecer la contraseña de administrador | [Seguridad](docs/es/security.md) |
-| Hacer copias de seguridad, leer registros | [Mantenimiento](docs/es/maintenance.md) |
-| Entender cómo decide | [Cómo funciona](docs/es/architecture.md) |
-| Buscar una palabra | [Glosario](docs/es/glossary.md) |
-| Usarlo desde mi programa | [Referencia de la API](docs/es/api.md) |
-| Añadirlo a Chrome | [Extensión de Chrome](docs/es/chrome-extension.md) |
-| Conocer su velocidad o las razones de su diseño | [Rendimiento](docs/es/performance.md) · [Decisiones de diseño](docs/es/design-decisions.md) |
-| Ejecutar las pruebas | [Pruebas](docs/es/testing.md) |
+| Ejecutarlo en mi propia computadora | [Instalación](../es/setup.md) |
+| Ponerlo en un servidor para otras personas | [Despliegue](../es/deployment.md) |
+| Resolver un problema | [Solución de problemas](../es/troubleshooting.md) |
+| Cambiar un ajuste | [Configuración](../es/configuration.md) |
+| Establecer la contraseña de administrador | [Seguridad](../es/security.md) |
+| Hacer copias de seguridad, leer registros | [Mantenimiento](../es/maintenance.md) |
+| Entender cómo decide | [Cómo funciona](../es/architecture.md) |
+| Buscar una palabra | [Glosario](../es/glossary.md) |
+| Usarlo desde mi programa | [Referencia de la API](../es/api.md) |
+| Añadirlo a Chrome | [Extensión de Chrome](../es/chrome-extension.md) |
+| Conocer su velocidad o las razones de su diseño | [Rendimiento](../es/performance.md) · [Decisiones de diseño](../es/design-decisions.md) |
+| Ejecutar las pruebas | [Pruebas](../es/testing.md) |
 
 Prueba la API en tu navegador: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Cita
 
-Si usas este proyecto en un trabajo académico o de investigación, cítalo, por favor. Consulta [CITATION.cff](CITATION.cff).
+Si usas este proyecto en un trabajo académico o de investigación, cítalo, por favor. Consulta [CITATION.cff](../../CITATION.cff).
 
 ## Licencia
 
@@ -226,17 +226,17 @@ Copyright (C) 2021–2026 Abhishek K P
 
 Puedes elegir entre dos licencias:
 
-- **Gratuita:** la [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Puedes usar, modificar y alojar url.vet gratis. Si ofreces a otras personas una versión modificada por internet, debes compartir con ellas su código fuente.
-- **Comercial:** una [licencia](COMMERCIAL.md) de pago para empresas que no pueden compartir sus cambios.
+- **Gratuita:** la [GNU Affero General Public License v3.0](../../LICENSE) (AGPL-3.0). Puedes usar, modificar y alojar url.vet gratis. Si ofreces a otras personas una versión modificada por internet, debes compartir con ellas su código fuente.
+- **Comercial:** una [licencia](../../COMMERCIAL.md) de pago para empresas que no pueden compartir sus cambios.
 
-Consulta [Las licencias, explicadas](docs/es/licensing.md) para leer una explicación en español.
+Consulta [Las licencias, explicadas](../es/licensing.md) para leer una explicación en español.
 
 
 ## Contribuir
 
 - ¿Encontraste un error? → [Abre un issue](https://github.com/urlvet/urlvet/issues)
 - ¿Tienes una pregunta o una idea? → [Inicia una conversación](https://github.com/urlvet/urlvet/discussions)
-- ¿Quieres ayudar? → [Guía para contribuir](docs/es/contributing.md). No hace falta que sepas programar
+- ¿Quieres ayudar? → [Guía para contribuir](../es/contributing.md). No hace falta que sepas programar
 
 Si este proyecto te resultó útil, piensa en darle una estrella.
 

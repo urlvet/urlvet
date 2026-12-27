@@ -22,7 +22,7 @@ Not sure if a link is safe? Paste it into url.vet. It visits the page for you, l
 
 <!-- languages -->
 
-**English** · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+**English** · [中文](docs/readme/README.zh.md) · [Español](docs/readme/README.es.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [日本語](docs/readme/README.ja.md) · [Français](docs/readme/README.fr.md) · [Русский](docs/readme/README.ru.md) · [Deutsch](docs/readme/README.de.md) · [한국어](docs/readme/README.ko.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [Türkçe](docs/readme/README.tr.md) · [Tiếng Việt](docs/readme/README.vi.md)
 
 <!-- /languages -->
 

@@ -16,13 +16,13 @@ Não sabe se um link é seguro? Cole-o no url.vet. Ele visita a página por voc�
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · **Português (Brasil)** · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · **Português (Brasil)** · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@ Não sabe se um link é seguro? Cole-o no url.vet. Ele visita a página por voc�
 
 ## Veja como funciona na prática
 
-![Demonstração da detecção de phishing](assets/demo.gif)
+![Demonstração da detecção de phishing](../../assets/demo.gif)
 
 Experimente em **[url.vet](https://url.vet)**. É gratuito e você não precisa de conta.
 
@@ -66,7 +66,7 @@ make start
 
 **4. Abra [localhost:3000](http://localhost:3000)** no navegador e verifique um link.
 
-É sua primeira vez? O [guia de instalação](docs/pt-BR/setup.md) explica cada passo, inclusive no Windows. Se algo der errado, veja [Solução de problemas](docs/pt-BR/troubleshooting.md). Para que outras pessoas usem sua cópia pela internet, veja [Implantação](docs/pt-BR/deployment.md).
+É sua primeira vez? O [guia de instalação](../pt-BR/setup.md) explica cada passo, inclusive no Windows. Se algo der errado, veja [Solução de problemas](../pt-BR/troubleshooting.md). Para que outras pessoas usem sua cópia pela internet, veja [Implantação](../pt-BR/deployment.md).
 
 
 ## O que você recebe
@@ -142,7 +142,7 @@ Você recebe o veredito e os motivos, dentro de `result`. Este é um exemplo res
 }
 ```
 
-Veja tudo o que ela devolve na [referência da API](docs/pt-BR/api.md).
+Veja tudo o que ela devolve na [referência da API](../pt-BR/api.md).
 
 
 ## Como funciona
@@ -169,9 +169,9 @@ Veja o que ele analisa:
 | **A página** | Formulários que pedem senhas ou dados de cartão, um nome de marca que não combina com o endereço, partes ocultas, downloads de programas |
 | **Listas de links perigosos conhecidos** | PhishTank e, se ativados, URLhaus, OpenPhish e Google |
 
-Nenhuma IA decide o veredito. Cada ponto vem de uma regra que as pessoas podem ler, por isso o url.vet sempre consegue explicar o motivo. A [lista completa de verificações](docs/pt-BR/architecture.md#o-que-o-urlvet-verifica) explica os 39 sinais.
+Nenhuma IA decide o veredito. Cada ponto vem de uma regra que as pessoas podem ler, por isso o url.vet sempre consegue explicar o motivo. A [lista completa de verificações](../pt-BR/architecture.md#o-que-o-urlvet-verifica) explica os 39 sinais.
 
-![Etapas de uma verificação do url.vet](assets/pt-BR/pipeline.png)
+![Etapas de uma verificação do url.vet](../../assets/pt-BR/pipeline.png)
 
 
 ## O que ele não consegue fazer
@@ -184,7 +184,7 @@ Nenhuma IA decide o veredito. Cada ponto vem de uma regra que as pessoas podem l
 
 O url.vet é formado por quatro programas que rodam juntos no Docker:
 
-![Arquitetura do url.vet](assets/pt-BR/architecture.png)
+![Arquitetura do url.vet](../../assets/pt-BR/architecture.png)
 
 | Parte | O que faz |
 |---|---|
@@ -193,32 +193,32 @@ O url.vet é formado por quatro programas que rodam juntos no Docker:
 | **Chrome** (`urlvet-chrome`) | Tira a imagem da página. Não tem acesso próprio à internet: tudo o que ele carrega passa por um filtro de segurança no backend |
 | **Cache** (`urlvet-valkey`) | Guarda os resultados por 24 horas, para que verificar o mesmo link de novo seja instantâneo |
 
-[Como o url.vet funciona](docs/pt-BR/architecture.md) traz mais detalhes.
+[Como o url.vet funciona](../pt-BR/architecture.md) traz mais detalhes.
 
 
 ## Documentação
 
 | Eu quero… | Leia isto |
 |---|---|
-| Rodar no meu próprio computador | [Instalação](docs/pt-BR/setup.md) |
-| Colocar em um servidor para outras pessoas | [Implantação](docs/pt-BR/deployment.md) |
-| Resolver um problema | [Solução de problemas](docs/pt-BR/troubleshooting.md) |
-| Mudar uma configuração | [Configuração](docs/pt-BR/configuration.md) |
-| Definir a senha de administração | [Segurança](docs/pt-BR/security.md) |
-| Fazer backups, ler logs | [Manutenção](docs/pt-BR/maintenance.md) |
-| Entender como ele decide | [Como funciona](docs/pt-BR/architecture.md) |
-| Procurar o significado de uma palavra | [Glossário](docs/pt-BR/glossary.md) |
-| Usar no meu programa | [Referência da API](docs/pt-BR/api.md) |
-| Adicionar ao Chrome | [Extensão do Chrome](docs/pt-BR/chrome-extension.md) |
-| Saber a velocidade dele, ou os motivos por trás das escolhas | [Desempenho](docs/pt-BR/performance.md) · [Decisões de projeto](docs/pt-BR/design-decisions.md) |
-| Executar os testes | [Testes](docs/pt-BR/testing.md) |
+| Rodar no meu próprio computador | [Instalação](../pt-BR/setup.md) |
+| Colocar em um servidor para outras pessoas | [Implantação](../pt-BR/deployment.md) |
+| Resolver um problema | [Solução de problemas](../pt-BR/troubleshooting.md) |
+| Mudar uma configuração | [Configuração](../pt-BR/configuration.md) |
+| Definir a senha de administração | [Segurança](../pt-BR/security.md) |
+| Fazer backups, ler logs | [Manutenção](../pt-BR/maintenance.md) |
+| Entender como ele decide | [Como funciona](../pt-BR/architecture.md) |
+| Procurar o significado de uma palavra | [Glossário](../pt-BR/glossary.md) |
+| Usar no meu programa | [Referência da API](../pt-BR/api.md) |
+| Adicionar ao Chrome | [Extensão do Chrome](../pt-BR/chrome-extension.md) |
+| Saber a velocidade dele, ou os motivos por trás das escolhas | [Desempenho](../pt-BR/performance.md) · [Decisões de projeto](../pt-BR/design-decisions.md) |
+| Executar os testes | [Testes](../pt-BR/testing.md) |
 
 Experimente a API no navegador: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Citação
 
-Se você usar este projeto em trabalhos acadêmicos ou de pesquisa, por favor, cite-o. Veja [CITATION.cff](CITATION.cff).
+Se você usar este projeto em trabalhos acadêmicos ou de pesquisa, por favor, cite-o. Veja [CITATION.cff](../../CITATION.cff).
 
 ## Licença
 
@@ -226,17 +226,17 @@ Copyright (C) 2021–2026 Abhishek K P
 
 Você pode escolher entre duas licenças:
 
-- **Gratuita:** a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Você pode usar, modificar e hospedar o url.vet de graça. Se oferecer uma versão modificada a outras pessoas pela internet, precisa compartilhar o código-fonte dela com elas.
-- **Comercial:** uma [licença](COMMERCIAL.md) paga para empresas que não podem compartilhar suas modificações.
+- **Gratuita:** a [GNU Affero General Public License v3.0](../../LICENSE) (AGPL-3.0). Você pode usar, modificar e hospedar o url.vet de graça. Se oferecer uma versão modificada a outras pessoas pela internet, precisa compartilhar o código-fonte dela com elas.
+- **Comercial:** uma [licença](../../COMMERCIAL.md) paga para empresas que não podem compartilhar suas modificações.
 
-Veja a [explicação das licenças](docs/pt-BR/licensing.md) em português.
+Veja a [explicação das licenças](../pt-BR/licensing.md) em português.
 
 
 ## Como contribuir
 
 - Encontrou um erro? → [Abra uma issue](https://github.com/urlvet/urlvet/issues)
 - Tem uma pergunta ou ideia? → [Comece uma discussão](https://github.com/urlvet/urlvet/discussions)
-- Quer ajudar? → [Guia de contribuição](docs/pt-BR/contributing.md). Você não precisa saber programar
+- Quer ajudar? → [Guia de contribuição](../pt-BR/contributing.md). Você não precisa saber programar
 
 Se este projeto foi útil para você, considere dar uma estrela a ele.
 

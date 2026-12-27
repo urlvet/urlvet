@@ -16,13 +16,13 @@ Bir bağlantının güvenli olup olmadığından emin değil misiniz? url.vet'e 
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · **Türkçe** · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · **Türkçe** · [Tiếng Việt](README.vi.md)
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@ Bir bağlantının güvenli olup olmadığından emin değil misiniz? url.vet'e 
 
 ## Nasıl Göründüğüne Bakın
 
-![Kimlik avı tespiti demosu](assets/demo.gif)
+![Kimlik avı tespiti demosu](../../assets/demo.gif)
 
 **[url.vet](https://url.vet)** adresinde deneyin. Ücretsizdir ve hesap açmanız gerekmez.
 
@@ -66,7 +66,7 @@ make start
 
 **4. Tarayıcınızda [localhost:3000](http://localhost:3000)** adresini açın ve bir bağlantıyı kontrol edin.
 
-Bu konularda yeni misiniz? [Kurulum rehberi](docs/tr/setup.md), Windows dahil her adımı açıklar. Bir sorun çıkarsa [Sorun giderme](docs/tr/troubleshooting.md) sayfasına bakın. Kopyanızı internet üzerinden başkalarının kullanımına açmak için [Sunucuya kurma](docs/tr/deployment.md) sayfasına bakın.
+Bu konularda yeni misiniz? [Kurulum rehberi](../tr/setup.md), Windows dahil her adımı açıklar. Bir sorun çıkarsa [Sorun giderme](../tr/troubleshooting.md) sayfasına bakın. Kopyanızı internet üzerinden başkalarının kullanımına açmak için [Sunucuya kurma](../tr/deployment.md) sayfasına bakın.
 
 
 ## Neler Sunar
@@ -142,7 +142,7 @@ Karar ve nedenler, `result` içinde geri gelir. Bu, kısaltılmış bir örnekti
 }
 ```
 
-Döndürdüğü her şey için [API başvurusuna](docs/tr/api.md) bakın.
+Döndürdüğü her şey için [API başvurusuna](../tr/api.md) bakın.
 
 
 ## Nasıl Çalışır
@@ -169,9 +169,9 @@ Baktığı şeyler şunlardır:
 | **Sayfa** | Parola veya kart bilgisi isteyen formlar, adrese uymayan bir marka adı, gizli bölümler, program indirmeleri |
 | **Bilinen kötü bağlantı listeleri** | PhishTank ve açıldıysa URLhaus, OpenPhish ve Google |
 
-Karara hiçbir yapay zekâ karışmaz. Her puan, insanların okuyabileceği bir kuraldan gelir; bu yüzden url.vet size nedenini her zaman söyleyebilir. [Kontrollerin tam listesi](docs/tr/architecture.md#urlvet-neleri-kontrol-eder) 39 işaretin hepsini açıklar.
+Karara hiçbir yapay zekâ karışmaz. Her puan, insanların okuyabileceği bir kuraldan gelir; bu yüzden url.vet size nedenini her zaman söyleyebilir. [Kontrollerin tam listesi](../tr/architecture.md#urlvet-neleri-kontrol-eder) 39 işaretin hepsini açıklar.
 
-![url.vet tarama akışı](assets/tr/pipeline.png)
+![url.vet tarama akışı](../../assets/tr/pipeline.png)
 
 
 ## Neleri Yapamaz
@@ -184,7 +184,7 @@ Karara hiçbir yapay zekâ karışmaz. Her puan, insanların okuyabileceği bir 
 
 url.vet, Docker'da birlikte çalışan dört programdan oluşur:
 
-![url.vet mimarisi](assets/tr/architecture.png)
+![url.vet mimarisi](../../assets/tr/architecture.png)
 
 | Parça | Ne yapar |
 |---|---|
@@ -193,32 +193,32 @@ url.vet, Docker'da birlikte çalışan dört programdan oluşur:
 | **Chrome** (`urlvet-chrome`) | Sayfanın görüntüsünü alır. Kendi başına internete erişemez: yüklediği her şey backend'deki bir güvenlik filtresinden geçer |
 | **Önbellek** (`urlvet-valkey`) | Sonuçları 24 saat hatırlar; böylece aynı bağlantıyı yeniden kontrol ettiğinizde sonuç anında gelir |
 
-[url.vet nasıl çalışır](docs/tr/architecture.md) sayfası daha ayrıntılıdır.
+[url.vet nasıl çalışır](../tr/architecture.md) sayfası daha ayrıntılıdır.
 
 
 ## Belgeler
 
 | Şunu yapmak istiyorum… | Şunu okuyun |
 |---|---|
-| Kendi bilgisayarımda çalıştırmak | [Kurulum](docs/tr/setup.md) |
-| Başkaları için bir sunucuya koymak | [Sunucuya kurma](docs/tr/deployment.md) |
-| Bir sorunu çözmek | [Sorun giderme](docs/tr/troubleshooting.md) |
-| Bir ayarı değiştirmek | [Ayarlar](docs/tr/configuration.md) |
-| Yönetici parolasını belirlemek | [Güvenlik](docs/tr/security.md) |
-| Yedek almak, logları okumak | [Bakım](docs/tr/maintenance.md) |
-| Nasıl karar verdiğini anlamak | [Nasıl çalışır](docs/tr/architecture.md) |
-| Bir kelimenin anlamına bakmak | [Sözlük](docs/tr/glossary.md) |
-| Kendi programımdan kullanmak | [API başvurusu](docs/tr/api.md) |
-| Chrome'a eklemek | [Chrome eklentisi](docs/tr/chrome-extension.md) |
-| Hızını veya ardındaki nedenleri öğrenmek | [Performans](docs/tr/performance.md) · [Tasarım kararları](docs/tr/design-decisions.md) |
-| Testleri çalıştırmak | [Testler](docs/tr/testing.md) |
+| Kendi bilgisayarımda çalıştırmak | [Kurulum](../tr/setup.md) |
+| Başkaları için bir sunucuya koymak | [Sunucuya kurma](../tr/deployment.md) |
+| Bir sorunu çözmek | [Sorun giderme](../tr/troubleshooting.md) |
+| Bir ayarı değiştirmek | [Ayarlar](../tr/configuration.md) |
+| Yönetici parolasını belirlemek | [Güvenlik](../tr/security.md) |
+| Yedek almak, logları okumak | [Bakım](../tr/maintenance.md) |
+| Nasıl karar verdiğini anlamak | [Nasıl çalışır](../tr/architecture.md) |
+| Bir kelimenin anlamına bakmak | [Sözlük](../tr/glossary.md) |
+| Kendi programımdan kullanmak | [API başvurusu](../tr/api.md) |
+| Chrome'a eklemek | [Chrome eklentisi](../tr/chrome-extension.md) |
+| Hızını veya ardındaki nedenleri öğrenmek | [Performans](../tr/performance.md) · [Tasarım kararları](../tr/design-decisions.md) |
+| Testleri çalıştırmak | [Testler](../tr/testing.md) |
 
 API'yi tarayıcınızda deneyin: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Atıf
 
-Bu projeyi akademik bir çalışmada veya araştırmada kullanırsanız lütfen kaynak gösterin: [CITATION.cff](CITATION.cff).
+Bu projeyi akademik bir çalışmada veya araştırmada kullanırsanız lütfen kaynak gösterin: [CITATION.cff](../../CITATION.cff).
 
 ## Lisans
 
@@ -226,17 +226,17 @@ Telif hakkı (C) 2021–2026 Abhishek K P
 
 İki lisanstan birini seçebilirsiniz:
 
-- **Ücretsiz:** [GNU Affero Genel Kamu Lisansı v3.0](LICENSE) (AGPL-3.0). url.vet'i ücretsiz kullanabilir, değiştirebilir ve barındırabilirsiniz. Değiştirilmiş bir sürümü internet üzerinden başkalarına sunarsanız kaynak kodunu onlarla paylaşmanız gerekir.
-- **Ticari:** değişikliklerini paylaşamayan şirketler için ücretli bir [lisans](COMMERCIAL.md).
+- **Ücretsiz:** [GNU Affero Genel Kamu Lisansı v3.0](../../LICENSE) (AGPL-3.0). url.vet'i ücretsiz kullanabilir, değiştirebilir ve barındırabilirsiniz. Değiştirilmiş bir sürümü internet üzerinden başkalarına sunarsanız kaynak kodunu onlarla paylaşmanız gerekir.
+- **Ticari:** değişikliklerini paylaşamayan şirketler için ücretli bir [lisans](../../COMMERCIAL.md).
 
-İkisinin de Türkçe açıklaması [Lisanslar](docs/tr/licensing.md) sayfasındadır.
+İkisinin de Türkçe açıklaması [Lisanslar](../tr/licensing.md) sayfasındadır.
 
 
 ## Katkıda Bulunma
 
 - Bir hata mı buldunuz? → [Issue açın](https://github.com/urlvet/urlvet/issues)
 - Bir sorunuz veya fikriniz mi var? → [Tartışma başlatın](https://github.com/urlvet/urlvet/discussions)
-- Yardım etmek mi istiyorsunuz? → [Katkı rehberi](docs/tr/contributing.md). Programcı olmanız gerekmez
+- Yardım etmek mi istiyorsunuz? → [Katkı rehberi](../tr/contributing.md). Programcı olmanız gerekmez
 
 Bu projeyi yararlı bulduysanız yıldız vermeyi düşünün.
 

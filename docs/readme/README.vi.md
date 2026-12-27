@@ -16,13 +16,13 @@ Không chắc một liên kết có an toàn không? Hãy dán nó vào url.vet.
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](../../LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
 <!-- languages -->
 
-[English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · **Tiếng Việt**
+[English](../../README.md) · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · **Tiếng Việt**
 
 <!-- /languages -->
 
@@ -36,7 +36,7 @@ Không chắc một liên kết có an toàn không? Hãy dán nó vào url.vet.
 
 ## Xem thử
 
-![Minh họa cách phát hiện lừa đảo](assets/demo.gif)
+![Minh họa cách phát hiện lừa đảo](../../assets/demo.gif)
 
 Dùng thử tại **[url.vet](https://url.vet)**. Miễn phí và không cần tài khoản.
 
@@ -66,7 +66,7 @@ make start
 
 **4. Mở [localhost:3000](http://localhost:3000)** trong trình duyệt và kiểm tra một liên kết.
 
-Bạn mới làm quen với những thứ này? [Hướng dẫn cài đặt](docs/vi/setup.md) giải thích từng bước, kể cả trên Windows. Nếu có trục trặc, hãy xem [Khắc phục sự cố](docs/vi/troubleshooting.md). Để người khác dùng bản của bạn qua internet, hãy xem [Triển khai](docs/vi/deployment.md).
+Bạn mới làm quen với những thứ này? [Hướng dẫn cài đặt](../vi/setup.md) giải thích từng bước, kể cả trên Windows. Nếu có trục trặc, hãy xem [Khắc phục sự cố](../vi/troubleshooting.md). Để người khác dùng bản của bạn qua internet, hãy xem [Triển khai](../vi/deployment.md).
 
 
 ## Bạn nhận được gì
@@ -142,7 +142,7 @@ Bạn sẽ nhận lại kết luận và các lý do, nằm trong `result`. Đâ
 }
 ```
 
-Xem [tài liệu API](docs/vi/api.md) để biết mọi thứ nó trả về.
+Xem [tài liệu API](../vi/api.md) để biết mọi thứ nó trả về.
 
 
 ## Cách hoạt động
@@ -169,9 +169,9 @@ url.vet xem xét những điều sau:
 | **Trang** | Biểu mẫu hỏi mật khẩu hoặc thông tin thẻ, tên thương hiệu không khớp với địa chỉ, phần bị ẩn, tải chương trình về máy |
 | **Danh sách liên kết độc hại đã biết** | PhishTank, cùng với URLhaus, OpenPhish và Google nếu được bật |
 
-Không có AI nào đưa ra kết luận. Mỗi điểm đều đến từ một quy tắc mà con người đọc được, nên url.vet luôn có thể cho bạn biết lý do. [Danh sách kiểm tra đầy đủ](docs/vi/architecture.md#urlvet-kiểm-tra-những-gì) giải thích cả 39 dấu hiệu.
+Không có AI nào đưa ra kết luận. Mỗi điểm đều đến từ một quy tắc mà con người đọc được, nên url.vet luôn có thể cho bạn biết lý do. [Danh sách kiểm tra đầy đủ](../vi/architecture.md#urlvet-kiểm-tra-những-gì) giải thích cả 39 dấu hiệu.
 
-![Quy trình quét của url.vet](assets/vi/pipeline.png)
+![Quy trình quét của url.vet](../../assets/vi/pipeline.png)
 
 
 ## Những điều url.vet không làm được
@@ -184,7 +184,7 @@ Không có AI nào đưa ra kết luận. Mỗi điểm đều đến từ một
 
 url.vet gồm bốn chương trình chạy cùng nhau trong Docker:
 
-![Kiến trúc của url.vet](assets/vi/architecture.png)
+![Kiến trúc của url.vet](../../assets/vi/architecture.png)
 
 | Thành phần | Nhiệm vụ |
 |---|---|
@@ -193,32 +193,32 @@ url.vet gồm bốn chương trình chạy cùng nhau trong Docker:
 | **Chrome** (`urlvet-chrome`) | Chụp ảnh trang. Nó không tự truy cập internet được: mọi thứ nó tải đều đi qua một bộ lọc an toàn trong backend |
 | **Cache** (`urlvet-valkey`) | Ghi nhớ kết quả trong 24 giờ, nên kiểm tra lại cùng một liên kết sẽ có kết quả ngay |
 
-[Cách url.vet hoạt động](docs/vi/architecture.md) giải thích chi tiết hơn.
+[Cách url.vet hoạt động](../vi/architecture.md) giải thích chi tiết hơn.
 
 
 ## Tài liệu
 
 | Tôi muốn… | Hãy đọc |
 |---|---|
-| Chạy trên máy tính của mình | [Cài đặt](docs/vi/setup.md) |
-| Đưa lên máy chủ cho người khác dùng | [Triển khai](docs/vi/deployment.md) |
-| Sửa một sự cố | [Khắc phục sự cố](docs/vi/troubleshooting.md) |
-| Thay đổi một thiết lập | [Cấu hình](docs/vi/configuration.md) |
-| Đặt mật khẩu quản trị | [Bảo mật](docs/vi/security.md) |
-| Sao lưu, đọc log | [Bảo trì](docs/vi/maintenance.md) |
-| Hiểu cách url.vet đưa ra kết luận | [Cách hoạt động](docs/vi/architecture.md) |
-| Tra nghĩa một từ | [Bảng thuật ngữ](docs/vi/glossary.md) |
-| Dùng từ chương trình của mình | [Tài liệu API](docs/vi/api.md) |
-| Thêm vào Chrome | [Tiện ích Chrome](docs/vi/chrome-extension.md) |
-| Biết tốc độ, hoặc lý do đằng sau thiết kế | [Hiệu năng](docs/vi/performance.md) · [Quyết định thiết kế](docs/vi/design-decisions.md) |
-| Chạy các bài kiểm thử | [Kiểm thử](docs/vi/testing.md) |
+| Chạy trên máy tính của mình | [Cài đặt](../vi/setup.md) |
+| Đưa lên máy chủ cho người khác dùng | [Triển khai](../vi/deployment.md) |
+| Sửa một sự cố | [Khắc phục sự cố](../vi/troubleshooting.md) |
+| Thay đổi một thiết lập | [Cấu hình](../vi/configuration.md) |
+| Đặt mật khẩu quản trị | [Bảo mật](../vi/security.md) |
+| Sao lưu, đọc log | [Bảo trì](../vi/maintenance.md) |
+| Hiểu cách url.vet đưa ra kết luận | [Cách hoạt động](../vi/architecture.md) |
+| Tra nghĩa một từ | [Bảng thuật ngữ](../vi/glossary.md) |
+| Dùng từ chương trình của mình | [Tài liệu API](../vi/api.md) |
+| Thêm vào Chrome | [Tiện ích Chrome](../vi/chrome-extension.md) |
+| Biết tốc độ, hoặc lý do đằng sau thiết kế | [Hiệu năng](../vi/performance.md) · [Quyết định thiết kế](../vi/design-decisions.md) |
+| Chạy các bài kiểm thử | [Kiểm thử](../vi/testing.md) |
 
 Thử API ngay trong trình duyệt: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Trích dẫn
 
-Nếu bạn dùng dự án này trong công trình học thuật hoặc nghiên cứu, vui lòng trích dẫn. Xem [CITATION.cff](CITATION.cff).
+Nếu bạn dùng dự án này trong công trình học thuật hoặc nghiên cứu, vui lòng trích dẫn. Xem [CITATION.cff](../../CITATION.cff).
 
 ## Giấy phép
 
@@ -226,17 +226,17 @@ Copyright (C) 2021–2026 Abhishek K P
 
 Bạn có thể chọn một trong hai giấy phép:
 
-- **Miễn phí:** [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Bạn được dùng, sửa đổi và tự vận hành url.vet miễn phí. Nếu bạn cung cấp một phiên bản đã sửa đổi cho người khác qua internet, bạn phải chia sẻ mã nguồn của nó với họ.
-- **Thương mại:** một [giấy phép](COMMERCIAL.md) trả phí dành cho các công ty không thể chia sẻ những thay đổi của mình.
+- **Miễn phí:** [GNU Affero General Public License v3.0](../../LICENSE) (AGPL-3.0). Bạn được dùng, sửa đổi và tự vận hành url.vet miễn phí. Nếu bạn cung cấp một phiên bản đã sửa đổi cho người khác qua internet, bạn phải chia sẻ mã nguồn của nó với họ.
+- **Thương mại:** một [giấy phép](../../COMMERCIAL.md) trả phí dành cho các công ty không thể chia sẻ những thay đổi của mình.
 
-Trang [Giải thích giấy phép](docs/vi/licensing.md) trình bày cả hai bằng lời lẽ đơn giản.
+Trang [Giải thích giấy phép](../vi/licensing.md) trình bày cả hai bằng lời lẽ đơn giản.
 
 
 ## Đóng góp
 
 - Tìm thấy lỗi? → [Mở một issue](https://github.com/urlvet/urlvet/issues)
 - Có câu hỏi hoặc ý tưởng? → [Bắt đầu một cuộc thảo luận](https://github.com/urlvet/urlvet/discussions)
-- Muốn giúp? → [Hướng dẫn đóng góp](docs/vi/contributing.md). Bạn không cần phải là lập trình viên
+- Muốn giúp? → [Hướng dẫn đóng góp](../vi/contributing.md). Bạn không cần phải là lập trình viên
 
 Nếu bạn thấy dự án này hữu ích, hãy cân nhắc tặng nó một ngôi sao.
 
