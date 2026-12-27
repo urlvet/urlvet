@@ -210,7 +210,10 @@ test-extension: ## Run Chrome extension unit tests (vitest)
 test-extension-e2e: ## Run the Chrome extension in Chromium against the dev backend (needs make dev-up)
 	cd $(EXTENSION_DIR) && npm run test:e2e
 
-ci: tidy format format-frontend lint check-frontend test test-frontend test-extension ## Run all CI checks locally (backend + frontend + extension)
+check-docs: ## Check links in the docs, and that every language is complete
+	node scripts/check-docs.mjs
+
+ci: tidy format format-frontend lint check-frontend check-docs test test-frontend test-extension ## Run all CI checks locally (backend + frontend + extension + docs)
 
 
 # ============================================

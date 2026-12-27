@@ -7,22 +7,26 @@
 **Website: [url.vet](https://url.vet)**
 
 
-Open-source phishing detection engine for URLs and domains — paste any link and get a trust score, a fully explainable verdict, and a shareable security report with live page preview, all in real time. No black-box ML result. Every signal explained.
+Not sure if a link is safe? Paste it into url.vet. It visits the page for you, looks for signs of a scam, and gives you a score, a clear verdict and a picture of the page, with every reason in plain English.
 
-**21 concurrent analyzers · 39 signals · DNS · TLS · domain info · typosquatting · redirect chains · short-link following · content analysis · threat feeds · REST API · Chrome extension · Docker · self-hostable**
+**Free and open source · No sign-up · Website, Chrome extension and API · Run your own copy with Docker**
 
-> Open-source self-hostable alternative to VirusTotal, CheckPhish, and URLScan.io
+> An open-source alternative to VirusTotal, CheckPhish and URLScan.io that you can run yourself
 
 
-[![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
 [![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
-[English](./README.md) | [中文](./README.zh.md)
+<!-- languages -->
 
-[⚡ Quick Start](#quick-start) · [⚙️ Detection Engine](#detection-engine) · [🏛 Architecture](#architecture) · [📚 Docs](#documentation) · [🤝 Contributing](#contributing)
+**English** · [中文](README.zh.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+
+<!-- /languages -->
+
+[⚡ Quick Start](#quick-start) · [⚙️ How It Works](#how-it-works) · [🏛 The Parts](#the-parts) · [📚 Docs](#documentation) · [🤝 Contributing](#contributing)
 
 <sub>Also known as URLvet · Previously known as SafeSurf</sub>
 
@@ -30,233 +34,186 @@ Open-source phishing detection engine for URLs and domains — paste any link an
 
 ---
 
-## Phishing Detection Demo
-
- > Paste a URL → get a **trust score, verdict, and detailed report** in real time.
+## See It in Action
 
 ![Phishing Detection Demo](assets/demo.gif)
 
-Try it at [url.vet](https://url.vet), free and with no signup.
+Try it at **[url.vet](https://url.vet)**. It's free, and you don't need an account.
 
 
 ## Quick Start
 
+**Just want to check a link?** Go to [url.vet](https://url.vet). There's nothing to install.
+
+**Want to run your own copy?** You need [Docker](https://docs.docker.com/get-started/get-docker/), a free program that runs url.vet and everything it needs. Then open a terminal and follow these steps.
+
+**1. Download url.vet and create your settings files:**
+
 ```bash
 git clone https://github.com/urlvet/urlvet.git
 cd urlvet
+cp server/.env.example server/.env
+cp docker/prod/.env.sample docker/prod/.env
+```
+
+**2. Add two secrets.** Run `openssl rand -hex 32` twice to make two random passwords. Put one after `ADMIN_JWT_SECRET=` in the file `server/.env`, and the other after `CACHE_PASSWORD=` in the file `docker/prod/.env`.
+
+**3. Start it.** The first time takes a few minutes:
+
+```bash
 make start
 ```
 
-Open Web UI: **[localhost:3000](http://localhost:3000)** 
+**4. Open [localhost:3000](http://localhost:3000)** in your browser and check a link.
 
-Detailed setup guide: [docs/setup.md](docs/setup.md) 
+New to this? The [setup guide](docs/setup.md) explains every step, including Windows. If something goes wrong, see [Troubleshooting](docs/troubleshooting.md). To let others use your copy over the internet, see [Deployment](docs/deployment.md).
 
 
+## What You Get
 
-## At a Glance
-
-- Live scan, instant results
-- 21 analyzers, 39 signals, fully explainable
-- HTTP API + Web UI + Chrome extension
-- Explainable scoring (no black-box ML)
-- Simple Docker setup
+- **A clear answer:** Safe, Suspicious or Risky, with a score from 0 to 100
+- **The reasons:** everything url.vet found, in plain English
+- **A picture of the page,** so you don't have to open it yourself
+- **Live checks:** url.vet looks at the page as it is now, not only at old reports
+- **Privacy:** no account, no cookies, no trackers
 
 
 ## How It Compares
 
 | Feature | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
 |---------|----------|------------|----------------------|------------|------------|
-| Live crawl, instant results | ✅ | Partial | ❌ | Partial | Partial |
+| Checks the live page, quick result | ✅ | Partial | ❌ | Partial | Partial |
 | Explains every verdict | ✅ | Partial | ❌ | Partial | Partial |
-| Beginner-friendly interface | ✅ | Partial | Partial | Partial | Partial |
-| Credential form detection | ✅ | ❌ | ❌ | Partial | ✅ |
-| Follows redirect chains | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Detailed technical insights | ✅ | ❌ | ❌ | ✅ | Partial |
-| Live page preview | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Detection using AI/ML | ❌ | ✅ | ✅ | Partial | ✅ |
-| Known phishing database coverage | ✅¹ | ✅ | ✅ | Partial | Partial |
-| Scan multiple URLs at once | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Browser protection | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Easy for beginners | ✅ | Partial | Partial | Partial | Partial |
+| Notices login forms | ✅ | ❌ | ❌ | Partial | ✅ |
+| Follows redirects | ✅ | ✅ | ❌ | ✅ | ✅ |
+| Shows technical details | ✅ | ❌ | ❌ | ✅ | Partial |
+| Picture of the page | ✅ | ❌ | ❌ | ✅ | ✅ |
+| Uses AI to decide | ❌ | ✅ | ✅ | Partial | ✅ |
+| Checks lists of known phishing links | ✅¹ | ✅ | ✅ | Partial | Partial |
+| Checks several links at once | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Warns you in the browser | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Open source | ✅ | ❌ | ❌ | ❌ | ❌ |
 
-¹ Checks PhishTank, URLhaus and Google Safe Browsing. On a self-hosted copy, URLhaus and Safe Browsing need free API keys.
+¹ PhishTank, URLhaus and Google Safe Browsing. If you run your own copy, URLhaus and Safe Browsing need free keys.
 
-Fast scanners (like Google Safe Browsing) give you a verdict from database lookup with no explanation or live scanning. Deep crawlers (like URLScan.io) take too long. url.vet bridges the gap by doing live analysis with per-signal explanations in real time — and it's open-source.
+Some tools, like Google Safe Browsing, look a link up in a list. That's fast, but a brand-new scam isn't on the list yet, and you don't learn why a link is bad. Others, like URLScan.io, study the page closely, but take longer. url.vet looks at the live page, answers in seconds and explains itself.
 
 
+## Who It's For
 
-## Who This Is For
-
-- End users checking suspicious links
-- Privacy-conscious people: no accounts, cookies or trackers, and no IPs or scanned links in logs. The sites you check see our server, never you
-- Developers integrating URL analysis
-- Security teams building detection pipelines
-- Researchers
-
+- **Anyone** who got a strange link in a message or email
+- **People who care about privacy.** Our logs leave out your IP address and the full links you check. The website you check sees our server, never you
+- **Developers** who want to check links in their own programs
+- **Security teams and researchers**
 
 
 ## Vetty
 
-Vetty is the paperclip in the corner of the website. He helps people use url.vet. He is inspired by Clippy, the paperclip helper from old office software. 
+Vetty is the paperclip in the corner of the website. He shows you around and helps you understand your results. He's inspired by Clippy, the paperclip helper from old office software.
 
-## API Example
 
-Analyze a URL via HTTP:
+## Use It from Your Own Program
+
+url.vet has an API, a way for other programs to check links. Send it a link:
 
 ```bash
 curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 ```
-**Sample Response:**
-<pre><code class="language-json">
+
+You get back the verdict and the reasons, inside `result`. This is a shortened example:
+
+```json
 {
   "url": "https://example.com",
-  "trust_score": 100,
-  "verdict": "Safe",
-  "reasons": {
-    "good_reasons": [...]
-  }
+  "domain": "example.com",
+  "result": {
+    "risk_score": 5,
+    "trust_score": 100,
+    "final_score": 98,
+    "verdict": "Safe",
+    "reasons": {
+      "good_reasons": ["Long-standing domain history (31 years 2 months)."],
+      "neutral_reasons": ["No email server configured for this domain."],
+      "bad_reasons": null
+    }
+  },
+  "incomplete": false
 }
-</code></pre>
-Full response schema → [docs/api.md#example](docs/api.md#example) 
-
-## Detection Engine
-
-**21 concurrent goroutines** run across **7 signal categories**, producing **39 individual signals**. Every check emits a reason string — good, bad, or neutral — so the final score is always fully explainable. No black-box verdicts.
-
-Score formula: `finalScore = clamp(50 + (trustScore − riskScore) × 0.5)` → **Risky** < 30 · **Suspicious** 30–64 · **Safe** ≥ 65
-
-Short links are followed first (through any further short links) and the page they lead to is what gets scanned.
-
-> 50 is the neutral baseline — a URL with no signals scores exactly 50 (Suspicious), the right default for an unknown URL. Trust signals pull the score up, risk signals pull it down, each weighted at 0.5× so neither dominates alone. Both scores are individually clamped to 0–100 before the formula runs, preventing a single catastrophic signal from drowning all other context.
-
-**URL Signals** _(8 checks)_
-
-1. Raw IP address as hostname _(common evasion tactic)_
-2. Punycode / IDN encoding _(lookalike domain spoofing)_
-3. URL shortener _(followed to its destination; one that can't be followed is capped at Suspicious)_
-4. Excessive URL length _(over 150 characters; not counted on well-known sites)_
-5. Excessive URL path depth _(over 6 path segments; not counted on well-known sites)_
-6. Phishing keywords in URL path _(login, verify, secure, update…)_
-7. Excessive subdomain count
-8. Non-ASCII Unicode characters in hostname _(IDN homograph attack, e.g. аpple.com with Cyrillic а)_
-
-**HTTP / Network** _(4 checks, single HTTP request)_
-
-9. Redirect chain hop count _(only when the chain leaves the site)_
-10. Cross-domain redirect _(final destination differs from source domain, unless it's the same brand)_
-11. HSTS support _(read from the scanned site itself, not the last hop)_
-12. HTTP status code
-
-**DNS** _(3 checks)_
-
-13. NS record validity
-14. MX record validity
-15. IP resolution
-
-**TLS / SSL** _(2 checks, single TLS handshake)_
-
-16. TLS presence, and a certificate issued for a different hostname
-17. Certificate chain — validity, expiry, issuer, CT log status, known-bad fingerprints
-
-**Domain Intelligence** _(6 checks)_
-
-18. Domain rank _(position in top-1M global popularity list)_
-19. TLD trust / risk / ICANN status _(subdomains on hosting services and site builders are judged on their own, not on the host's reputation)_
-20. Domain age via RDAP/WHOIS _(under 90 days = risk; over 1, 3 and 5 years = growing trust)_
-21. DNSSEC _(cryptographic DNS response integrity)_
-22. Shannon entropy score _(flags algorithmically generated domains)_
-23. Typosquatting _(5,000 most-visited sites)_ & combo-squatting _(514 curated brands)_
-
-**Content Analysis** _(12 checks)_
-
-24. Login form on unranked or newly registered domain
-25. Payment form _(credit card, CVV fields)_
-26. Personal information form
-27. Hidden `<iframe>` _(credential theft / clickjacking vector)_
-28. Tracking pixels _(1×1 hidden images)_
-29. Brand claimed in the page title vs. hosting domain _(514 brands; lookalike letters folded)_
-30. Form submitting to an external domain
-31. Password field over unencrypted HTTP
-32. Script or meta-refresh redirect _(to a raw IP or another site)_
-33. Host or CDN warning page _(Cloudflare's phishing interstitial, 451 takedowns)_
-34. Page inside a WordPress system folder _(phishing kits on hacked sites)_
-35. Program download _(capped at Suspicious on hosts anyone can upload to)_
-
-**Threat Intelligence** _(4 checks)_
-
-36. Locally held threat lists _(PhishTank by default; URLhaus, OpenPhish opt-in)_
-37. Other pages on the same single-owner host listed
-38. Google Safe Browsing / Web Risk _(opt-in; Safe Browsing sees only hash prefixes)_
-39. PhishTank API _(only while its list isn't loaded)_
-
-![url.vet Analyzer Pipeline](assets/pipeline.png)
-
-
-
-## Limitations
-- Heuristic-based detection may produce false positives
-- No ML model (intentional, prioritizes explainability and auditability)
-
-Not a safety guarantee. Use alongside other defenses.
-
-
-## Architecture
-
-Four containerized services on a shared Docker bridge network. The Go backend is the only service that makes outbound calls to external APIs — the frontend, Chrome, and cache are strictly internal.
-
-![url.vet Architecture](assets/architecture.png)
-
-| Service | Role |
-|---|---|
-| `urlvet-web` | SvelteKit UI — :3000 (prod) · :5173 (dev) |
-| `urlvet-backend` | Go REST API & analyzer engine — :8080 |
-| `urlvet-chrome` | Headless Chrome — WebSocket :9222 |
-| `urlvet-valkey` | Valkey (Redis-compatible) — :6379, LRU cache, volume-persisted |
-
-### Request lifecycle
-1. URL submitted via the UI or REST API
-2. Backend validates and normalizes the URL (scheme inferred if missing)
-3. Valkey cache checked — a hit returns the full result immediately, no re-analysis
-4. Short links are followed to their destination, which is scanned instead
-5. On miss: 21 goroutines launch concurrently via `sync.WaitGroup`; panics are recovered per-task without failing the request
-6. Results collected → score aggregated → verdict assigned
-7. Complete result cached in Valkey (24 h TTL) and logged to scan history
-8. Response returned — trust score, verdict, per-signal reasons, redirect chain, page screenshot, per-task timings
-
-```text
-server/
-  cmd/urlvet/         entry point
-  internal/analyzer/    goroutine runner, task definitions, score aggregation
-  internal/service/
-    checks/             individual analyzer implementations
-    screenshot/         headless Chrome integration
-    cache/              Valkey client
-    threatfeeds/        threat lists, PhishTank, Safe Browsing, Web Risk
-    typosquat/          brand similarity engine
-web/website/            SvelteKit UI
-web/chrome-extension/   browser extension
-docker/                 dev & prod Compose configs
-docs/                   API, setup, architecture, security
 ```
 
+See the [API reference](docs/api.md) for everything it returns.
+
+
+## How It Works
+
+url.vet runs 21 checks at the same time and looks for 39 signs, good and bad. Each one adds trust or risk, and together they make the score:
+
+| Score | Verdict | What it means |
+|---|---|---|
+| 65 to 100 | **Safe** | Nothing worrying was found, and there are good signs |
+| 30 to 64 | **Suspicious** | Be careful. Something is off, or too little is known |
+| 0 to 29 | **Risky** | Strong warning signs. Don't enter any information |
+
+A link that url.vet knows nothing about starts in the middle, at 50. Short links, such as `bit.ly/abc`, are followed first, and the page they lead to is checked.
+
+Here's what it looks at:
+
+| Group | Examples |
+|---|---|
+| **The link itself** | Numbers instead of a name, letters that only look normal, words like `login` or `verify` |
+| **The connection** | Being sent on to other websites, secure connections |
+| **Address records (DNS)** | Whether the domain is set up properly |
+| **Security certificate** | Whether it's valid and belongs to this website |
+| **The domain** | How old and how popular it is, and whether the name imitates one of 500+ brands (`paypal-login.com`) |
+| **The page** | Forms asking for passwords or card details, a brand name that doesn't fit the address, hidden parts, program downloads |
+| **Lists of known bad links** | PhishTank, plus URLhaus, OpenPhish and Google if turned on |
+
+No AI decides the verdict. Every point comes from a rule that people can read, so url.vet can always tell you why. The [full list of checks](docs/architecture.md#what-urlvet-checks) explains all 39.
+
+![url.vet scan pipeline](assets/pipeline.png)
+
+
+## What It Can't Do
+
+- **It can be wrong.** An honest new website may look suspicious, and a very clever fake may look fine.
+- **"Safe" isn't a guarantee.** It means url.vet found nothing worrying. If a message pushes you to hurry or asks for money or passwords, be careful anyway.
+
+
+## The Parts
+
+url.vet is made of four programs that run together in Docker:
+
+![url.vet architecture](assets/architecture.png)
+
+| Part | What it does |
+|---|---|
+| **Website** (`urlvet-web`) | The pages you see. Made with SvelteKit |
+| **Backend** (`urlvet-backend`) | Runs the checks and works out the score. Written in Go |
+| **Chrome** (`urlvet-chrome`) | Takes the picture of the page. It has no internet access of its own: everything it loads goes through a safety filter in the backend |
+| **Cache** (`urlvet-valkey`) | Remembers results for 24 hours, so checking the same link again is instant |
+
+[How url.vet works](docs/architecture.md) goes into more detail.
 
 
 ## Documentation
 
-| | |
+| I want to… | Read this |
 |---|---|
-| [Setup](docs/setup.md) | Local & Docker setup, Makefile commands |
-| [Configuration](docs/configuration.md) | All environment variables |
-| [Deployment](docs/deployment.md) | VPS, reverse proxy, firewall |
-| [API Reference](docs/api.md) | Endpoints, rate limits, example response |
-| [Architecture](docs/architecture.md) | Services, request lifecycle, detection engine |
-| [Security](docs/security.md) | Admin auth, password hashing |
-| [Performance](docs/performance.md) | Latency, resource usage, tuning |
-| [Design Decisions](docs/design-decisions.md) | Why things are built the way they are |
-| [Maintenance](docs/maintenance.md) | Cache, logs, backups |
-| [Glossary](docs/glossary.md) | Terms and acronyms |
+| Run it on my own computer | [Setup](docs/setup.md) |
+| Put it on a server for others | [Deployment](docs/deployment.md) |
+| Fix a problem | [Troubleshooting](docs/troubleshooting.md) |
+| Change a setting | [Configuration](docs/configuration.md) |
+| Set the admin password | [Security](docs/security.md) |
+| Make backups, read logs | [Maintenance](docs/maintenance.md) |
+| Understand how it decides | [How it works](docs/architecture.md) |
+| Look up a word | [Glossary](docs/glossary.md) |
+| Use it from my program | [API reference](docs/api.md) |
+| Add it to Chrome | [Chrome extension](web/chrome-extension/README.md) |
+| Know its speed, or the reasons behind it | [Performance](docs/performance.md) · [Design decisions](docs/design-decisions.md) |
+| Run the tests | [Testing](docs/testing.md) |
 
-Interactive API docs (Swagger UI): [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
+Try the API in your browser: [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
 
 ## Citation
@@ -267,17 +224,17 @@ If you use this project in academic or research work, please cite it — see [CI
 
 Copyright (C) 2021–2026 Abhishek K P
 
-url.vet is dual-licensed:
+You can choose between two licenses:
 
-- **Community** — [GNU Affero General Public License v3.0](LICENSE). Free to use, modify, and self-host. Any modified version run over a network must make its source code available to users.
-- **Commercial** — A separate [commercial license](COMMERCIAL.md) is available for organizations that cannot comply with the AGPL-3.0 (e.g. closed-source SaaS).
+- **Free:** the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You can use, change and host url.vet for free. If you offer a changed version to others over the internet, you must share its source code with them.
+- **Commercial:** a paid [license](COMMERCIAL.md) for companies that can't share their changes.
 
 
 ## Contributing
 
 - Found a bug? → [Open an issue](https://github.com/urlvet/urlvet/issues)
 - Have a question or idea? → [Start a discussion](https://github.com/urlvet/urlvet/discussions)
-- Want to contribute code? → [CONTRIBUTING.md](.github/CONTRIBUTING.md)
+- Want to help? → [Contributing guide](.github/CONTRIBUTING.md). You don't have to be a programmer
 
 If you found this project helpful, consider giving it a star.
 

@@ -1,51 +1,87 @@
 # Deployment
 
-## Prerequisites
+<!-- languages -->
 
-- A Linux VPS (Ubuntu 22.04+ or Debian 12+ recommended)
-- Docker Engine 24+ and Docker Compose v2
-- A domain name with DNS pointing to the server
-- Ports 80 and 443 open in the firewall
+**English** · [中文](zh/deployment.md) · [Español](es/deployment.md) · [Português (Brasil)](pt-BR/deployment.md) · [日本語](ja/deployment.md) · [Français](fr/deployment.md) · [Русский](ru/deployment.md) · [Deutsch](de/deployment.md) · [한국어](ko/deployment.md) · [Bahasa Indonesia](id/deployment.md) · [Türkçe](tr/deployment.md) · [Tiếng Việt](vi/deployment.md)
+
+<!-- /languages -->
+
+This page shows you how to put url.vet on a server, so other people can use it at your own web address with a secure `https://` connection.
+
+It takes about an hour. You'll type commands into the server, but you can copy all of them from here. If you only want url.vet on your own computer, follow [Setup](setup.md) instead.
+
+## What you need
+
+- **A server.** This is a computer that's always on, rented from a company such as DigitalOcean or Hetzner. Choose one with Ubuntu 22.04 (or Debian 12) or newer and at least 2 GB of memory.
+- **A domain name**, such as `yourdomain.com`.
+- **Docker** on the server, version 24 or newer. Follow [Docker's instructions](https://docs.docker.com/engine/install/).
+- **git**, **make** and **openssl**: `sudo apt install -y git make openssl`
+
+### Point your domain at the server
+
+You need two addresses, one for the website and one for the backend that does the checking:
+
+| Address | Used for |
+|---|---|
+| `yourdomain.com` | The website |
+| `api.yourdomain.com` | The backend (the API) |
+
+Where you manage your domain, open the DNS settings and add an **A record** for each one, with your server's IP address as the value. It can take a few minutes to an hour to work.
+
+Everywhere on this page, replace `yourdomain.com` with your own domain.
 
 ---
 
 ## 1. Clone and configure
+
+Connect to your server with `ssh`, then download url.vet:
 
 ```bash
 git clone https://github.com/urlvet/urlvet.git
 cd urlvet
 ```
 
-Create the backend env file:
+**Create the backend's settings file:**
 
 ```bash
 cp server/.env.example server/.env
 ```
 
-Edit `server/.env` — all values are required for production:
+Open it with `nano server/.env` and change these five lines. Leave the others as they are. To save, press `Ctrl+O`, then `Enter`. To close, press `Ctrl+X`.
 
 ```env
 ENV=PROD
-PORT=8080
-CACHE_ADDR=urlvet-valkey:6379
-CACHE_PASSWORD=<generate: openssl rand -hex 32>
-CACHE_DB=0
-CACHE_POOL_SIZE=50
-CACHE_MIN_IDLE_CONNS=10
 CORS_ALLOWED_ORIGINS=https://yourdomain.com
-ADMIN_PASSWORD_HASH='<argon2id hash — see docs/security.md>'
-ADMIN_JWT_SECRET=<generate: openssl rand -hex 32>
-LOG_TIMEZONE=UTC
-LOG_DIR=logs
+ADMIN_PASSWORD_HASH='<your password hash>'
+ADMIN_JWT_SECRET=<a random secret>
+LOG_DIR=data/logs
 ```
 
-Threat feeds are optional and also set in `server/.env`. PhishTank's list is on with no key; `URLHAUS_AUTH_KEY` and `SAFE_BROWSING_API_KEY` are free and need no card. Each feed has its own licence, so check it fits your use: see [configuration.md](configuration.md#threat-feeds-also-serverenv). Downloaded lists are cached in `/app/data/feeds`, on the backend's data volume, so they survive restarts and rebuilds.
+| Setting | What to put there |
+|---|---|
+| `ENV` | `PROD`, for a real server |
+| `CORS_ALLOWED_ORIGINS` | Your website's address, with `https://` and without a `/` at the end |
+| `ADMIN_PASSWORD_HASH` | A scrambled version of your admin password. See [how to make it](security.md#setup) |
+| `ADMIN_JWT_SECRET` | The output of `openssl rand -hex 32` |
+| `LOG_DIR` | `data/logs`, so your logs are kept when you update |
 
-Create the Compose env file (used for Valkey password substitution):
+**Create a password for the cache.** This command makes a random one and saves it:
 
 ```bash
-echo "CACHE_PASSWORD=<same value as above>" > docker/prod/.env
+echo "CACHE_PASSWORD=$(openssl rand -hex 32)" > docker/prod/.env
 ```
+
+**Tell the website where the backend is:**
+
+```bash
+echo "PUBLIC_BASE_URL=https://api.yourdomain.com/api/v1" > web/website/.env
+```
+
+Don't skip this one. Without it, the website opens but every check fails.
+
+**Add more threat lists (optional).** url.vet already uses PhishTank's list of known phishing links. You can add others with free keys. See [Threat feeds](configuration.md#threat-feeds-also-serverenv), and check each one's rules on who may use it.
+
+> **Keep your secrets private.** Your settings are copied into the Docker images when url.vet is built. Don't upload the backend image to a public place such as Docker Hub.
 
 ---
 
@@ -55,30 +91,31 @@ echo "CACHE_PASSWORD=<same value as above>" > docker/prod/.env
 make start
 ```
 
-This builds and starts four containers: `urlvet-backend`, `urlvet-web`, `urlvet-chrome`, `urlvet-valkey`.
+The first time takes a few minutes. It starts four parts, called containers: the website, the backend, the cache, and a Chrome browser that takes page previews.
 
-Verify all containers are healthy:
+Check that all four are running:
 
 ```bash
-make ps
-# or
 docker compose -f docker/prod/docker-compose.prod.yml ps
 ```
 
-Check the backend is responding:
+You should see `urlvet-web`, `urlvet-backend`, `urlvet-valkey` and `urlvet-chrome`. Then check that the backend answers:
 
 ```bash
 curl http://localhost:8080/health
-# → {"status":"ok"}
 ```
+
+You should see `{"status":"ok"}`. If not, see [Troubleshooting](troubleshooting.md).
 
 ---
 
 ## 3. Reverse proxy (Caddy)
 
-Caddy is the recommended reverse proxy — it handles HTTPS automatically.
+url.vet is now running, but only inside your server. A *reverse proxy* is the front door: it receives visitors at your web address, sets up the secure `https://` connection and passes them to url.vet.
 
-Install Caddy on the host (not in Docker):
+We recommend [Caddy](https://caddyserver.com), because it gets and renews the security certificates for you.
+
+**Install Caddy** on the server itself, not in Docker:
 
 ```bash
 sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
@@ -87,7 +124,7 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo 
 sudo apt update && sudo apt install caddy
 ```
 
-`/etc/caddy/Caddyfile`:
+**Tell it about your two addresses.** Open its settings with `sudo nano /etc/caddy/Caddyfile`, delete what's there and paste this, using your own domain:
 
 ```
 yourdomain.com {
@@ -99,17 +136,23 @@ api.yourdomain.com {
 }
 ```
 
+**Load the new settings:**
+
 ```bash
 sudo systemctl reload caddy
 ```
 
-Caddy provisions TLS certificates from Let's Encrypt automatically.
+Now open `https://yourdomain.com` and check a link. The first visit can take a few seconds while Caddy gets the certificate.
 
-Caddy replaces any `X-Forwarded-For` the client sent with the client's real address, and the backend trusts it because Caddy connects from the Docker gateway, a private address. So rate limiting works per user with no extra settings. See [configuration.md](configuration.md#client-ip-and-rate-limiting).
+Now [set up the firewall](#5-firewall). Skip the next part unless you use Cloudflare.
 
 ### Behind Cloudflare
 
-With Cloudflare's proxy on (orange cloud), Caddy sees Cloudflare's addresses, not your users'. Left as is, the backend rate-limits per Cloudflare server, so unrelated users share a limit. Tell Caddy (2.7 or later) to trust Cloudflare and read `CF-Connecting-IP`, then pass the result on:
+You only need this if you use Cloudflare with the orange cloud switched on.
+
+**Why:** visitors then reach your server through Cloudflare, so Caddy sees Cloudflare's addresses instead of theirs. url.vet limits how many requests each address can make, so strangers would share one limit and block each other. These settings pass on each visitor's real address.
+
+Use this as your whole Caddyfile. It needs Caddy 2.7 or newer:
 
 ```
 {
@@ -135,13 +178,16 @@ api.yourdomain.com {
 }
 ```
 
-The backend needs no change. Don't set `TRUSTED_PLATFORM=cloudflare` here: the backend would then believe `CF-Connecting-IP` from anyone who reaches Caddy directly, not just Cloudflare. If you build Caddy with the [caddy-cloudflare-ip](https://github.com/WeidiDeng/caddy-cloudflare-ip) module, `trusted_proxies cloudflare` replaces the static list and keeps it up to date.
+Then run `sudo systemctl reload caddy`. You don't need to change anything in url.vet.
+
+- **Don't set `TRUSTED_PLATFORM=cloudflare`** with this setup. It would let anyone who connects straight to your server fake their address.
+- Cloudflare's address list rarely changes, but compare it with [their page](https://www.cloudflare.com/ips/) when you update. If you build Caddy with the [caddy-cloudflare-ip](https://github.com/WeidiDeng/caddy-cloudflare-ip) module, `trusted_proxies cloudflare` keeps the list up to date for you.
 
 ---
 
 ## 4. Nginx alternative
 
-If you prefer Nginx:
+Skip this if you use Caddy. If you already use nginx, use these settings instead:
 
 ```nginx
 server {
@@ -182,38 +228,53 @@ server {
 }
 ```
 
-Use Certbot for certificates: `sudo certbot --nginx -d yourdomain.com -d api.yourdomain.com`
+Get the certificates with [Certbot](https://certbot.eff.org), which is free:
 
-Behind Cloudflare, use nginx's [realip module](https://nginx.org/en/docs/http/ngx_http_realip_module.html) so `$remote_addr` is the user's address: one `set_real_ip_from` line per [Cloudflare range](https://www.cloudflare.com/ips/), then `real_ip_header CF-Connecting-IP;`.
+```bash
+sudo certbot --nginx -d yourdomain.com -d api.yourdomain.com
+```
+
+**If you use Cloudflare**, nginx also needs to learn each visitor's real address. Use its [realip module](https://nginx.org/en/docs/http/ngx_http_realip_module.html): add one `set_real_ip_from` line for each [Cloudflare range](https://www.cloudflare.com/ips/), then `real_ip_header CF-Connecting-IP;`.
 
 ---
 
 ## 5. Firewall
 
-Only expose ports 80 and 443 to the internet. All other ports (8080, 3000, 6379, 9222) must remain internal.
+A firewall decides which *ports*, or doors, on your server are open to the internet. Visitors need only two: **80** and **443**. You also need **22** to connect to the server yourself. Everything else should be closed.
 
-Docker-published ports (`8080` and `3000` in `docker-compose.prod.yml`) skip UFW's rules, because Docker writes its own iptables rules. Block them with your provider's firewall (e.g. a DigitalOcean Cloud Firewall), or publish them on localhost only (`"127.0.0.1:8080:8080"`), which still works with Caddy or nginx on the host. Rate limiting keeps working if the port is reachable, since direct requests are keyed on their own address, but nothing should reach the backend without going through the proxy.
+**Use the firewall in your hosting company's control panel.** Allow incoming traffic on ports 22, 80 and 443, and block the rest. Leave outgoing traffic open, because url.vet has to visit the sites it checks.
 
-**If you use `TRUSTED_PLATFORM`, make sure only that platform can reach the backend, for example with a firewall that allows only its IP ranges.** This applies when a CDN such as Cloudflare connects straight to the backend with no local proxy. Otherwise anyone who finds the server's IP can send the platform's header themselves and pick their own rate-limit key. For Cloudflare, allow 80 and 443 only from [its ranges](https://www.cloudflare.com/ips/) in your provider's firewall (a DigitalOcean Cloud Firewall is free), keep SSH open for yourself, and leave outbound traffic allowed, since scans fetch other sites.
+> **Linux's own firewall (UFW) isn't enough here.** Docker goes around it, so ports 8080 and 3000 stay open even if UFW says they're closed.
+
+If your hosting company has no firewall, close those two ports in `docker/prod/docker-compose.prod.yml`. Change `"8080:8080"` to `"127.0.0.1:8080:8080"` and `"3000:80"` to `"127.0.0.1:3000:80"`, then run `make start`. Caddy and nginx can still reach them, because they're on the same server. If a later `git pull` complains about this file, run `git stash`, `git pull` and `git stash pop` to update and keep your change.
+
+You can use UFW as well, for everything outside Docker. Allow port 22 first, or you'll lock yourself out:
 
 ```bash
-# UFW example
-sudo ufw allow 22/tcp    # SSH
-sudo ufw allow 80/tcp    # HTTP (for ACME challenge)
-sudo ufw allow 443/tcp   # HTTPS
+sudo ufw allow 22/tcp    # your own connection to the server
+sudo ufw allow 80/tcp    # http
+sudo ufw allow 443/tcp   # https
 sudo ufw enable
 ```
+
+**If you use `TRUSTED_PLATFORM`, make sure only that platform can reach the backend, for example with a firewall that allows only its IP ranges.** Most people don't use this setting. It's for when a service such as Cloudflare connects straight to the backend, with no Caddy or nginx on your server. For Cloudflare, allow ports 80 and 443 only from [Cloudflare's addresses](https://www.cloudflare.com/ips/). Otherwise anyone who finds your server's IP address can fake theirs and get around the request limit.
 
 ---
 
 ## 6. Updates
 
+1. Read the [changelog](../CHANGELOG.md) to see what's new.
+2. If the middle number of the version changes, such as `0.4` to `0.5`, [make a backup](maintenance.md#backup-and-restore) first. These versions may need you to change a setting.
+3. Update:
+
 ```bash
 git pull
-make start   # rebuilds images and restarts containers
+make start
 ```
 
-To rebuild only the backend without restarting other services:
+The site is briefly unavailable while it restarts.
+
+To update only the backend:
 
 ```bash
 docker compose -f docker/prod/docker-compose.prod.yml up -d --build backend
@@ -223,12 +284,15 @@ docker compose -f docker/prod/docker-compose.prod.yml up -d --build backend
 
 ## 7. Monitoring
 
-Prometheus metrics are exposed at `http://localhost:8080/metrics` (clients on public addresses get a `404`, also through the reverse proxy). Scrape from a Prometheus instance on the same host or VPN.
-
-Tail live logs:
+To see what url.vet is doing right now, run this and press `Ctrl+C` to leave:
 
 ```bash
 make logs
 ```
 
-See [maintenance.md](maintenance.md) for cache management and log rotation.
+If you use [Prometheus](https://prometheus.io) to draw graphs of your servers, it can read url.vet's numbers from `http://localhost:8080/metrics`. That address works only from the server itself or a private network; anyone else gets a "not found" page. The [Performance page](performance.md#prometheus-metrics) lists the numbers.
+
+## What next?
+
+- [Maintenance](maintenance.md): backups, logs and clearing saved results
+- [Troubleshooting](troubleshooting.md): when something doesn't work

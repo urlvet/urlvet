@@ -1,134 +1,276 @@
 # Maintenance
 
-Routine operational tasks for keeping a url.vet deployment healthy.
+<!-- languages -->
+
+**English** · [中文](zh/maintenance.md) · [Español](es/maintenance.md) · [Português (Brasil)](pt-BR/maintenance.md) · [日本語](ja/maintenance.md) · [Français](fr/maintenance.md) · [Русский](ru/maintenance.md) · [Deutsch](de/maintenance.md) · [한국어](ko/maintenance.md) · [Bahasa Indonesia](id/maintenance.md) · [Türkçe](tr/maintenance.md) · [Tiếng Việt](vi/maintenance.md)
+
+<!-- /languages -->
+
+This page covers the jobs that keep your copy of url.vet healthy: backups, updates, logs and clearing old results.
+
+url.vet mostly looks after itself. If you do only one thing from this page, [make backups](#backup-and-restore).
+
+| Job | How often |
+|---|---|
+| [Back up](#backup-and-restore) | Every week, and before big updates |
+| [Update url.vet](#updates) | When a new version comes out |
+| [Delete old logs](#delete-old-logs) | Set it up once and forget it |
+| [Refresh the list of popular sites](#domain-rank-list) | Every few months |
+
+Run the commands from the `urlvet` folder on your server.
+
+---
+
+## Backup and restore
+
+### What to back up
+
+| What | Where it is | Back it up? |
+|---|---|---|
+| Your settings | `server/.env`, `docker/prod/.env`, `web/website/.env` | **Yes.** Keep the copy private, because it holds your passwords |
+| Reports from users, logs and threat lists | A Docker volume called `prod_backend_data` | **Yes.** Reports can't be recovered if they're lost |
+| Saved results | A Docker volume called `prod_valkey_data` | No. They come back as people check links |
+
+A *Docker volume* is a storage area that Docker looks after for you.
+
+### Make a backup
+
+First, check the volume's name:
+
+```bash
+docker volume ls
+```
+
+Look for `prod_backend_data`. If yours is different, use your name in the commands below. This matters: with a wrong name, Docker doesn't show an error. It quietly creates an empty volume and backs that up.
+
+Then save everything into one file:
+
+```bash
+docker run --rm \
+  -v prod_backend_data:/data:ro \
+  -v "$PWD":/backup \
+  alpine tar czf /backup/urlvet-data-$(date +%Y%m%d).tar.gz -C /data .
+```
+
+This creates a file such as `urlvet-data-20260131.tar.gz` in the folder you're in. Check that it isn't empty:
+
+```bash
+tar tzf urlvet-data-$(date +%Y%m%d).tar.gz | head
+```
+
+You should see names such as `./feeds/`, and `./reports.jsonl` if anyone has sent a report. Copy the file to another computer: a backup on the same server doesn't help if the server breaks.
+
+### Restore a backup
+
+This replaces the current files with the ones from the backup. Change `YYYYMMDD` to your backup's date:
+
+```bash
+docker stop urlvet-backend
+docker run --rm \
+  -v prod_backend_data:/data \
+  -v "$PWD":/backup:ro \
+  alpine tar xzf /backup/urlvet-data-YYYYMMDD.tar.gz -C /data
+docker start urlvet-backend
+```
+
+---
+
+## Updates
+
+```bash
+git pull
+make start
+```
+
+Read [Deployment: Updates](deployment.md#6-updates) first for what to check.
+
+The Chrome browser that takes page previews is updated separately. Update it now and then, because new versions fix security problems:
+
+```bash
+docker pull chromedp/headless-shell:latest
+docker compose -f docker/prod/docker-compose.prod.yml up -d chrome
+```
 
 ---
 
 ## Cache management
 
-### Flush the entire cache
+The *cache* is where url.vet remembers recent results, so checking the same link twice is instant. It empties itself over time. Clear it yourself when you've changed how url.vet detects things and want to see the difference right away.
 
-Requires a valid admin Bearer token. Obtain one via `POST /api/v1/admin/login` with your admin password.
+### The easy way
+
+Open `/admin` on your website, sign in and go to the **Cache** tab. You can delete one result or all of them. Deleting them is safe: url.vet just checks the links again.
+
+### From the command line
+
+This needs a small tool called `jq` (`sudo apt install jq`). First sign in, using your own admin password:
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/admin/login \
   -H "Content-Type: application/json" \
   -d '{"password":"your-password"}' | jq -r '.token')
+```
 
+Then delete everything:
+
+```bash
 curl -X DELETE http://localhost:8080/api/v1/admin/cache \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-### Delete a specific cache entry
+Or only the result for one link:
 
 ```bash
 curl -X DELETE "http://localhost:8080/api/v1/admin/cache/analyze_result:https://example.com" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-### Inspect cached keys directly in Valkey
+### How long things are remembered
 
-```bash
-docker exec -it urlvet-valkey redis-cli -a "$CACHE_PASSWORD"
-
-# List all keys
-KEYS *
-
-# Check TTL of a key
-TTL "analyze_result:https://example.com"
-
-# Delete a key
-DEL "analyze_result:https://example.com"
-
-# Memory usage
-INFO memory
-```
-
-### Cache TTLs
-
-| Cache type | TTL | Key prefix |
+| What | How long | Name in the cache |
 |---|---|---|
-| Full analysis result | 24 hours | `analyze_result:` |
-| Content analysis | 3 hours | `content_check:` |
-| HTTP combined result | 3 hours | `http_combined:` |
-| TLS / certificate (per host) | 24 hours | `tls_combined:` |
-| WHOIS / RDAP | 24 hours | `whois_lookup:` |
+| Finished result | 24 hours | `analyze_result:` |
+| Domain registration (age, registrar) | 24 hours | `whois_lookup:` |
+| Security certificate | 24 hours | `tls_combined:` |
+| Popularity rank | 24 hours | `domain_rank:` |
+| Page content | 3 hours | `content_check:` |
+| Redirects and page status | 3 hours | `http_combined:` |
+| DNS records | 3 hours | `dns_validity:` |
+| IP addresses | 3 hours | `ip_resolution:` |
+| PhishTank's answer (asked only while its list isn't loaded) | 3 hours | `phishtank:` |
 | Google Safe Browsing | 1 hour | `safe_browsing:` |
 | Google Web Risk | 1 hour | `webrisk:` |
-| PhishTank API (only while its list isn't loaded) | 3 hours | `phishtank:` |
 
-All TTLs live in `server/internal/constants/ttls.go`. Brand checks are re-run on every scan from the cached page title, so brand-list changes apply without flushing `content_check:`. Other rule changes apply once the 24-hour results expire, or after flushing `analyze_result:`.
+Developers can change these times in `server/internal/constants/ttls.go`.
+
+### Looking inside the cache
+
+For developers. This opens the cache's own command line:
+
+```bash
+docker exec -it urlvet-valkey redis-cli
+```
+
+```
+SCAN 0 MATCH analyze_result:* COUNT 100      find saved results
+TTL "analyze_result:https://example.com"     seconds until it's forgotten
+DEL "analyze_result:https://example.com"     delete it
+INFO memory                                  how much memory is used
+```
 
 ---
 
 ## Log management
 
-Logs are written to `server/logs/YYYY-MM/DD.log` (when `LOG_DIR=logs`) and always to stderr.
+Logs are the messages url.vet writes while it runs. They help you find out what went wrong. IP addresses and full links are left out, to protect people's privacy.
 
-### View today's log
-
-```bash
-cat server/logs/$(date +%Y-%m)/$(date +%d).log
-
-# Follow live
-tail -f server/logs/$(date +%Y-%m)/$(date +%d).log
-```
-
-### View container logs
+### See the logs
 
 ```bash
-make logs          # production
-make dev-logs      # development
+make logs          # press Ctrl+C to leave
 ```
 
-### Purge old logs
+### Log files
 
-Log files rotate automatically at midnight — the logger opens a new file per calendar day. Clean up old files periodically:
+If `LOG_DIR=data/logs` is set in `server/.env`, url.vet also saves one log file per day. To read today's:
 
 ```bash
-# Delete logs older than 30 days
-find server/logs -name "*.log" -mtime +30 -delete
-
-# Remove empty monthly directories
-find server/logs -type d -empty -delete
+docker exec urlvet-backend sh -c 'cat data/logs/$(date -u +%Y-%m/%d).log'
 ```
 
-Add to a host cron job (`crontab -e`):
+To copy all of them to the folder you're in:
+
+```bash
+docker cp urlvet-backend:/app/data/logs ./urlvet-logs
+```
+
+Use exactly `data/logs` on a server. Files saved anywhere else are lost at the next update. The development version can use `LOG_DIR=logs`, which saves them in `server/logs/`.
+
+### Delete old logs
+
+url.vet never deletes its log files, so they slowly fill the disk. This deletes files older than 30 days:
+
+```bash
+docker exec urlvet-backend find data/logs -name '*.log' -mtime +30 -delete
+```
+
+To do it every night at 3:00, run `crontab -e` and add this line at the end:
 
 ```cron
-0 3 * * * find /path/to/urlvet/server/logs -name "*.log" -mtime +30 -delete
+0 3 * * * docker exec urlvet-backend find data/logs -name '*.log' -mtime +30 -delete
+```
+
+Docker keeps its own copy of the messages, which also grows. You can limit it with [Docker's log settings](https://docs.docker.com/engine/logging/configure/).
+
+---
+
+## Is everything working?
+
+```bash
+# Does the backend answer? You should see {"status":"ok"}
+curl http://localhost:8080/health
+
+# Are all four parts running?
+docker compose -f docker/prod/docker-compose.prod.yml ps
+
+# How much memory and processor time are they using?
+docker stats --no-stream
 ```
 
 ---
 
 ## Updating data files
 
-### Domain rank list
+url.vet decides partly by comparing links with lists.
 
-The top-1M domain rank list is bundled at build time from `server/assets/`. To refresh it with the latest Tranco list:
+### Threat lists
+
+These are lists of known phishing and malware links. **They update themselves**, so you don't have to do anything. To see when that last happened:
 
 ```bash
-cd server/assets
-curl -L "https://tranco-list.eu/top-1m.csv.zip" -o top-1m.csv.zip
-unzip -o top-1m.csv.zip
-rm top-1m.csv.zip
+docker logs urlvet-backend 2>&1 | grep "threat feed"
 ```
 
-Rebuild and restart the backend to pick up the new list.
+If a download fails, url.vet keeps using the last copy and tries again after 30 minutes. To force a new download, delete the list's file and restart, for example for URLhaus:
+
+```bash
+docker exec urlvet-backend rm data/feeds/urlhaus.txt
+docker restart urlvet-backend
+```
+
+Don't do this repeatedly for PhishTank. Without a key, it allows only a few downloads a day.
+
+### Domain rank list
+
+This is a list of the million most popular websites, from [Tranco](https://tranco-list.eu). Popular sites are less likely to be phishing. To get the latest list:
+
+```bash
+make update-ranks
+make start-b
+```
+
+The first command downloads and checks the list. The second rebuilds the backend with it. Old ranks can stay in the cache for up to a day.
 
 ### Brand list
 
-The 514 brands used for brand-mismatch and combo-squatting checks live in `server/internal/constants/brands.go`, grouped by sector. Each entry has:
+This and the next section are for developers.
 
-- `TitleKeywords` — phrases that mean a page claims to be the brand wherever they appear ("paypal", "banco santander", "vodafone login")
-- `Names` — bare names ordinary sites also use in titles ("vodafone", "amazon"). These only count on a page asking for a login or payment, or on a hosting subdomain. Put a brand's name here, not in `TitleKeywords`, when it's also an everyday word, a place or a product category
-- `OfficialDomains` — the brand's main domains, including country domains (a missing one makes the real site look like an impersonator). Their names are also what combo-squatting looks for inside other domains, so only list domains whose name *is* the brand
-- `AlsoOfficial` — the brand's other domains (Google's `research.google`, Amazon's `primevideo.com`). They count as the brand's own everywhere, but their names aren't looked for in other domains, so "research" doesn't become a brand. Put any domain whose name is an ordinary word here
-- `Platforms` — hosting the brand runs for anyone (`blogspot.com` for Google). A page there isn't the brand's own, but one that forwards to the brand's own site is the brand moving its content
-- `ExactTitles` — whole page titles that are the brand's login but too generic to match inside a longer title ("Sign in to your account" is Microsoft's)
-- `OwnNames` — for groups whose members each run their own domain (`sparkasse-hannover.de`): a domain containing one counts as the brand's own
+The brand list helps url.vet notice pages that pretend to be a known company. It has more than 500 brands and lives in `server/internal/constants/brands.go`. After changing it, rebuild with `make start-b`; the development version reloads by itself.
 
-Restart the backend after editing. Typosquatting by edit distance uses the top 5,000 entries of the domain rank list instead.
+Each brand can have:
+
+- `TitleKeywords`: phrases that mean a page claims to be the brand, wherever they appear ("paypal", "banco santander", "vodafone login")
+- `Names`: short names that ordinary sites use too ("vodafone", "amazon"). They count only on pages that ask for a login or payment, or on free hosting. If a brand's name is also an everyday word, a place or a kind of product, put it here and not in `TitleKeywords`
+- `OfficialDomains`: the brand's main domains, including the ones for each country. If one is missing, the real site looks like a fake. url.vet also looks for these names inside other domains, so list only domains whose name *is* the brand
+- `AlsoOfficial`: the brand's other domains, such as Google's `research.google`. They count as the brand's own, but url.vet doesn't look for their names elsewhere. Put a domain here if its name is an ordinary word, like "research"
+- `Platforms`: places where the brand lets anyone publish, such as Google's `blogspot.com`. A page there doesn't count as the brand's own
+- `ExactTitles`: whole page titles that belong to the brand's login page but are too general to match as part of a longer title ("Sign in to your account" is Microsoft's)
+- `TitlePatterns`: regular expressions, for titles with a recognisable shape ("<name> :: Steam Profile")
+- `OwnNames`: for groups whose members have their own domains, such as `sparkasse-hannover.de`
+
+Changes to brands apply to page content that's already saved, but a finished result stays the same for up to 24 hours unless you clear it.
+
+Looking for misspelled names (typosquatting) uses the 5,000 most popular sites from the rank list instead.
 
 ### Hosting, shortener and upload-host lists
 
@@ -140,74 +282,3 @@ Also in `server/internal/constants/`:
 - `url_shorteners.go` — short-link services; `ShortLinkPaths` for sites where only some paths redirect (email click tracking, Flowcode QR codes); `UserPageHosts` for services that give each user a page under a path (`linktr.ee/someone`), which doesn't inherit the service's rank
 
 To find providers missing from these lists, match a phishing feed against the top-1M rank list and look for ranked domains with many different subdomains, or many short random paths, in the feed.
-
-### Threat lists
-
-Downloaded lists refresh on their own and are cached under `FEEDS_DIR` (`data/feeds`, on the backend's data volume in production), so restarts don't download them again. The backend logs each load and refresh:
-
-```bash
-docker logs urlvet-backend 2>&1 | grep "threat feed"
-```
-
-A failed download is retried after 30 minutes, keeping the previous copy in use. To force a fresh download, delete the file (e.g. `data/feeds/urlhaus.txt`) and restart the backend. Without a PhishTank API key only a few downloads a day are allowed, so avoid restarting repeatedly with that file deleted.
-
----
-
-## Container updates
-
-```bash
-# Pull latest code and rebuild all images
-git pull
-make start
-```
-
-Update only the backend:
-
-```bash
-docker compose -f docker/prod/docker-compose.prod.yml up -d --build backend
-```
-
-Update the headless Chrome image:
-
-```bash
-docker pull chromedp/headless-shell:latest
-docker compose -f docker/prod/docker-compose.prod.yml up -d chrome
-```
-
----
-
-## Valkey backup and restore
-
-Valkey snapshots to the `valkey_data` Docker volume automatically. To back up manually:
-
-```bash
-docker run --rm \
-  -v urlvet_valkey_data:/data \
-  -v $(pwd):/backup \
-  alpine tar czf /backup/valkey-$(date +%Y%m%d).tar.gz /data
-```
-
-To restore:
-
-```bash
-docker run --rm \
-  -v urlvet_valkey_data:/data \
-  -v $(pwd):/backup \
-  alpine tar xzf /backup/valkey-YYYYMMDD.tar.gz -C /
-```
-
----
-
-## Health checks
-
-```bash
-# Backend liveness
-curl http://localhost:8080/health
-
-# Prometheus metrics snapshot
-curl -s http://localhost:8080/metrics | grep urlvet_
-
-# Container status and restart counts
-docker compose -f docker/prod/docker-compose.prod.yml ps
-docker stats --no-stream
-```

@@ -8,14 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 
 ### Added
 - llms.txt for AI search and assistants
+- Troubleshooting guide
+- Complete documentation in 11 more languages, and a guide for adding others
 
 ### Changed
 - Prometheus `/metrics` answers only this host and private networks
 - Chrome runs on its own Docker network with no internet access; dev ports listen on localhost only
 - Docker images build with Go 1.27
+- Rewrote the docs in plain English and updated the diagrams
+- `.env.example` no longer limits CORS to url.vet
 
 ### Fixed
 - Screenshots of heavy pages sometimes came out partly blank
+- Setup, deployment and backup steps in the docs that didn't work
 
 ### Security
 - Other websites can no longer show url.vet in a frame, and only the site's own scripts can run
