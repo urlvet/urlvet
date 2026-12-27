@@ -1,157 +1,108 @@
-# url.vet (URLvet) Web Application
+# url.vet website
 
-A SvelteKit web application that serves as the frontend for the url.vet (URLvet) phishing detection tool.
+<!-- languages -->
 
-## Features
+**English** · [中文](../../docs/zh/website.md) · [Español](../../docs/es/website.md) · [Português (Brasil)](../../docs/pt-BR/website.md) · [日本語](../../docs/ja/website.md) · [Français](../../docs/fr/website.md) · [Русский](../../docs/ru/website.md) · [Deutsch](../../docs/de/website.md) · [한국어](../../docs/ko/website.md) · [Bahasa Indonesia](../../docs/id/website.md) · [Türkçe](../../docs/tr/website.md) · [Tiếng Việt](../../docs/vi/website.md)
 
-- **Clean, Minimal UI**: Modern interface with URL input and submit functionality
-- **Comprehensive Security Checks**: Integrates with multiple backend API endpoints
-- **Real-time Feedback**: Loading states and error handling
-- **Organized Results**: Results grouped into logical sections (Reputation, Security, Structure, Network)
-- **TypeScript Support**: Full type safety throughout the application
+<!-- /languages -->
 
-## API Endpoints
+This folder holds the code of the website you see at [url.vet](https://url.vet). You paste a link, and the website shows the verdict, the reasons and a picture of the page.
 
-The application calls the following backend endpoints (assumed to be running on `http://localhost:8080`):
+**You only need this page if you want to change the website.** To run url.vet, see [Setup](../../docs/setup.md).
 
-### Reputation Checks
+The website doesn't check links itself. It sends them to the backend and shows the answer. It's built with SvelteKit 3, Svelte 5, Tailwind CSS 4 and TypeScript.
 
-- `GET /api/v1/rank` - Global domain rank
-- `GET /api/v1/trusted-tld` - Trusted TLD check
-- `GET /api/v1/risky-tld` - Risky TLD check
-- `GET /api/v1/url-shortener` - URL shortener detection
+## Start it
 
-### Security Checks
+The easy way is to run everything together. From the main `urlvet` folder:
 
-- `GET /api/v1/hsts` - HSTS header check
-- `GET /api/v1/punycode` - Punycode detection
-- `GET /api/v1/status-code` - HTTP status code
+```bash
+make dev-start
+```
 
-### Structure Checks
+[Setup: Develop](../../docs/setup.md#develop) explains the settings you need first. Then open [localhost:5173](http://localhost:5173). The page updates by itself when you edit the code.
 
-- `GET /api/v1/length` - URL length validation
-- `GET /api/v1/depth` - URL depth validation
-- `GET /api/v1/redirects` - Redirect chain analysis
+If the backend is already running, you can start only the website. You need [Node.js](https://nodejs.org) 24:
 
-### Network Checks
+```bash
+cd web/website
+npm install
+npm run dev
+```
 
-- `GET /api/v1/ip/check` - IP-based URL detection
-- `GET /api/v1/ip/resolve` - IP resolution
-- `GET /api/v1/whois` - WHOIS and domain age information
+## Settings
 
-## Project Structure
+There's one setting, in a file called `.env` in this folder. Copy `.env.sample` to create it.
+
+| Setting           | If you leave it out            | What it does                               |
+| ----------------- | ------------------------------ | ------------------------------------------ |
+| `PUBLIC_BASE_URL` | `http://localhost:8080/api/v1` | The backend's address, ending in `/api/v1` |
+
+The visitor's own browser uses this address, so on a public website it must work from the internet. With Docker, run `make start` after changing it.
+
+Every visitor can see settings that start with `PUBLIC_`, so never put a secret in one.
+
+## Commands
+
+| Command           | What it does                                 |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Starts the website for development           |
+| `npm run check`   | Looks for mistakes in the code               |
+| `npm test`        | Runs the tests                               |
+| `npm run test:ui` | Runs the tests and shows them in the browser |
+| `npm run format`  | Tidies up the formatting                     |
+| `npm run build`   | Builds the finished website                  |
+| `npm run preview` | Shows the finished website on your computer  |
+
+## Where things are
 
 ```
 src/
-├── lib/
-│   ├── components/
-│   │   ├── LoadingSpinner.svelte
-│   │   ├── ErrorMessage.svelte
-│   │   └── ResultSection.svelte
-│   ├── api.ts          # API service layer
-│   ├── types.ts        # TypeScript interfaces
-│   └── utils.ts        # Utility functions
-├── routes/
-│   ├── +layout.svelte  # Layout with CSS import
-│   └── +page.svelte    # Main application page
-├── app.css             # TailwindCSS imports
-└── app.html            # HTML template
+├── env.ts                 the setting above
+├── hooks.server.ts        the security headers sent with every page
+├── routes/                one folder for each page
+│   ├── +page.svelte       the home page and the results
+│   ├── about/, how-it-works/, privacy/
+│   ├── admin/             the admin page
+│   └── og/                the pictures shown when someone shares a link
+└── lib/
+    ├── api.ts             talks to the backend
+    ├── types.ts           describes what the backend sends back
+    ├── components/        the building blocks of the pages
+    │   ├── home/          the search bar and the rest of the home page
+    │   ├── results/       the verdict and the report form
+    │   ├── sections/      the details below the verdict
+    │   ├── guide/         Vetty, the paperclip, and the tour
+    │   └── admin/         the tabs of the admin page
+    ├── results/           works out the notes shown with a result
+    ├── data/              the FAQ, check descriptions, examples, taglines
+    ├── admin/             talks to the backend for the admin page
+    ├── server/og/         draws the share pictures
+    └── ui/                shared colours, icons and text styles
 ```
 
-## Getting Started
+It uses these addresses of the [API](../../docs/api.md):
 
-### Prerequisites
+- `/analyze` for the result
+- `/screenshot` for the picture of the page
+- `/report` when someone reports a wrong result
+- `/admin/…` for the admin page
 
-- Node.js 18+
-- Backend API running on `http://localhost:8080`
+## Show something new in the results
 
-### Installation
+1. Add it to `src/lib/types.ts`, so the code knows the backend sends it.
+2. Show it in the right file in `src/lib/components/sections/`.
+3. If something has to be worked out first, do that in `src/lib/results/` and add a test next to it, in a file ending in `.test.ts`.
 
-1. Install dependencies:
+## Style
 
-   ```bash
-   npm install
-   ```
+- **Write simply.** Everyone should understand the text, not only technical people.
+- **Think of dark mode.** Write the light colours first, then add a `dark:` version to each element.
+- **Load scripts only from the website itself.** Browsers block any others. See [Security](../../docs/security.md#for-developers).
 
-2. Start the development server:
+## Two ways to build it
 
-   ```bash
-   npm run dev
-   ```
+- **With Docker**, the website becomes a folder of ready-made files, which a small program called Caddy serves. Share pictures don't work in this version, because they need a running server.
+- **On url.vet**, it runs on a hosting service called Vercel, where share pictures do work.
 
-3. Open your browser to `http://localhost:5173` (or the port shown in the terminal)
-
-### Building for Production
-
-```bash
-npm run build
-```
-
-## Usage
-
-1. Enter a URL in the input field
-2. Click "Check URL" to start the security analysis
-3. View results organized by category:
-   - **Reputation**: Domain rank, TLD trustworthiness, URL shortener detection
-   - **Security**: HSTS, punycode usage, HTTP status codes
-   - **Structure**: URL length, depth, redirect analysis
-   - **Network**: IP-based checks, WHOIS information
-
-## Features
-
-### URL Validation
-
-- Client-side URL validation before API calls
-- Automatic protocol addition (https://) if missing
-- Clear error messages for invalid URLs
-
-### Loading States
-
-- Individual loading spinners for each check
-- Progress indication during API calls
-- Graceful error handling for failed requests
-
-### Result Display
-
-- Color-coded results (green for safe, red for suspicious, yellow for warnings)
-- Detailed WHOIS information including domain age
-- Error messages for failed API calls
-
-## Technologies Used
-
-- **SvelteKit**: Full-stack web framework
-- **TypeScript**: Type safety
-- **TailwindCSS**: Styling
-- **Vite**: Build tool and dev server
-
-## API Configuration
-
-The backend API URL is configured in `src/lib/api.ts`. To change the API endpoint, modify the `PUBLIC_BASE_URL` constant:
-
-```typescript
-const PUBLIC_BASE_URL = 'http://localhost:8080/api/v1';
-```
-
-## Development
-
-### Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run check` - Type checking
-- `npm run check:watch` - Watch mode type checking
-
-### Adding New API Endpoints
-
-1. Add the response type to `src/lib/types.ts`
-2. Add the API method to `src/lib/api.ts`
-3. Update the main page to include the new check
-4. Add formatting logic to `ResultSection.svelte`
-
-## Contributing
-
-1. Follow the existing code structure
-2. Use TypeScript for type safety
-3. Maintain consistent styling with TailwindCSS
-4. Test with various URL types and error conditions
+Want to send us your change? See [Contributing](../../.github/CONTRIBUTING.md).

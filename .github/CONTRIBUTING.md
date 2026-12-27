@@ -1,137 +1,131 @@
 # Contributing to url.vet
 
-Thank you for your interest in contributing!
-We welcome bug reports, feature requests, code, documentation, and testing help.
+<!-- languages -->
 
+**English** · [中文](../docs/zh/contributing.md) · [Español](../docs/es/contributing.md) · [Português (Brasil)](../docs/pt-BR/contributing.md) · [日本語](../docs/ja/contributing.md) · [Français](../docs/fr/contributing.md) · [Русский](../docs/ru/contributing.md) · [Deutsch](../docs/de/contributing.md) · [한국어](../docs/ko/contributing.md) · [Bahasa Indonesia](../docs/id/contributing.md) · [Türkçe](../docs/tr/contributing.md) · [Tiếng Việt](../docs/vi/contributing.md)
 
-## Project Structure
+<!-- /languages -->
 
-- `server/` – Backend (Golang)
-- `web/website` – Frontend (Svelte)
-- `docker/` – Dockerfiles & Compose configs
-- `docs/` – Project documentation
+Thank you for wanting to help! You don't have to be a programmer.
 
+## Ways to help
 
-## Contributor License Agreement
+| You want to… | Do this |
+|---|---|
+| Tell us a result is wrong | Use the report button on the result page, or [open an issue](https://github.com/urlvet/urlvet/issues) with the link |
+| Report a bug | [Open an issue](#report-a-bug) |
+| Suggest an idea or ask a question | [Start a discussion](https://github.com/urlvet/urlvet/discussions) |
+| Translate the docs | Follow the [translation guide](../docs/translations.md) |
+| Fix a mistake in the docs | Open the page on GitHub, click the pencil icon and make your change. GitHub guides you through the rest |
+| Change the code | [Follow the steps below](#change-the-code) |
+| Report a security problem | [Tell us privately](SECURITY.md). Please don't open a public issue |
 
-Before your first pull request is merged, you must agree to the [Contributor License Agreement](CLA.md). By opening a PR you confirm you have read and accepted it.
+Everyone taking part follows our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Report a bug
 
-## How to Contribute
+1. [Search the issues](https://github.com/urlvet/urlvet/issues) to see if someone has already reported it.
+2. If not, open a new one and tell us:
+   - what you did, step by step
+   - what you expected, and what happened instead
+   - which browser and operating system you use
+   - a screenshot or the error message, if you have one. Remove passwords and other private details first
 
-1. Fork the repo
-2. Clone your fork and create a branch:
-   ```bash
-   git checkout -b your-feature-name
-   ```
-3. Make your changes
-4. Run CI checks locally:
-   ```bash
-   make ci
-   ```
-5. Push to your fork and open a Pull Request
+## Change the code
 
-### PR checklist
+### 1. Get your own copy
 
-- [ ] `make ci` passes locally (lint, format, type-check, tests)
-- [ ] New behaviour is covered by tests where applicable
-- [ ] PR description explains **what** changed and **why**
-- [ ] No unrelated changes bundled in the same PR
-- [ ] You have read and agree to the [CLA](CLA.md)
-
-
-## Development Setup
-
-Run `make help` to see all available commands.
-
-### Check prerequisites
+Click **Fork** at the top of the [url.vet page on GitHub](https://github.com/urlvet/urlvet). Then download your fork and make a branch, a separate line of work for your change:
 
 ```bash
-make doctor
+git clone https://github.com/<your-username>/urlvet.git
+cd urlvet
+git checkout -b my-change
 ```
 
-### Dev environment (Docker — recommended)
+### 2. Start the development version
+
+Follow [Setup: Develop](../docs/setup.md#develop). It updates by itself as you edit.
+
+Where things are:
+
+| Folder | What's in it |
+|---|---|
+| `server/` | The backend, written in Go. It does the checking |
+| `web/website/` | The website, written in Svelte |
+| `web/chrome-extension/` | The Chrome extension |
+| `docker/` | How everything is packaged and started |
+| `docs/` | The documentation, with a folder for each other language |
+
+[How url.vet works](../docs/architecture.md) explains how the parts fit together.
+
+### 3. Make your change
+
+- Keep it to one topic. Two small changes are easier to review than one big one.
+- If you change how something behaves, add a test. See [Testing](../docs/testing.md).
+- If you change something users notice, update the docs and add one short line to the [changelog](../CHANGELOG.md).
+- You don't have to update the translations. `make check-docs` lists the ones that need it.
+- Write docs and messages in simple English that anyone can follow.
+
+### 4. Check your work
 
 ```bash
-make dev-build   # build dev images
-make dev-up      # start the dev stack
-make dev-logs    # tail logs
-make dev-down    # stop
+make ci
 ```
 
-### Local (no Docker)
+This tidies the formatting and runs all the tests. It needs [a one-time install](../docs/testing.md#run-all-the-tests) first.
+
+### 5. Save it
 
 ```bash
-make tidy                 # go mod tidy
-make local-run-backend    # run backend via Air (hot-reload)
-make local-run-frontend   # run Svelte dev server
+git add <the files you changed>
+git commit -m "fix(api): correct the error for an empty link"
+git push origin my-change
 ```
 
+Start the message with the kind of change and, in brackets, the part it touches:
 
-## Code Style & Tools
+| Start with | For |
+|---|---|
+| `feat` | Something new |
+| `fix` | A bug fix |
+| `docs` | Documentation |
+| `chore` | Maintenance, such as updating a library |
 
-```bash
-make format          # go fmt (backend)
-make format-frontend # prettier (frontend)
-make lint            # go vet
-make check-frontend  # svelte-check + TypeScript
-make ci              # runs all of the above + tests (backend + frontend)
-```
+`make ci` runs again when you commit, so it takes about a minute.
 
-Commit message convention:
+### 6. Open a pull request
 
-```
-feat(auth): add token expiration check
-fix(api): correct 404 response logic
-```
+A *pull request* asks us to add your change to url.vet. GitHub shows a button for it after you push. Before you open it, check that:
 
+- [ ] `make ci` passes
+- [ ] you've explained **what** you changed and **why**
+- [ ] it contains only changes that belong together
+- [ ] you've read and agree to the [Contributor License Agreement](CLA.md)
 
-## Running Tests
-
-```bash
-make test            # backend (Go)
-make test-frontend   # frontend (Vitest)
-make ci              # both + lint + format + type-check
-```
-
-Frontend tests live in `web/website/src/` as `*.test.ts` files.
-Run `make test-frontend` with `--ui` via `npm run test:ui` in `web/website/` for an interactive browser UI.
-
+The agreement gives us permission to use your work in url.vet. By opening a pull request, you confirm that you accept it.
 
 ## Versioning
 
-url.vet is in beta, so versions stay below 1.0 (`0.MINOR.PATCH`). After `0.9` comes `0.10`, not `1.0`.
+url.vet is in *beta*: it works, but things can still change. Version numbers have three parts, such as `0.4.1`:
 
-- **Patch** (`0.4.1`): bug fixes, detection tweaks, list updates, small features. Upgrading needs no changes from self-hosters.
-- **Minor** (`0.5.0`): released on a schedule, roughly every 3–6 months, bundling the work on `main` since the last one. Also used early when upgrading needs action from self-hosters, such as a changed default or a removed setting. The release notes say what to change.
-- **Pre-releases** (`0.5.0-beta.1`, `0.5.0-rc.1`): for testing a minor release before it ships.
-- **1.0** comes when the API response format, configuration and upgrade path are stable enough to promise not to break them. It isn't reached by counting.
+| Number that changes | What it means | Do people who host it need to do anything? |
+|---|---|---|
+| The last (`0.4.1` → `0.4.2`) | Fixes and small improvements | No |
+| The middle (`0.4` → `0.5`) | A bigger release, about every 3 to 6 months. It can come sooner if a setting has to change | Maybe. The release notes say what |
+| The first (`1.0`) | The API and settings are stable, and we promise not to break them | |
 
-The hosted site at url.vet deploys from `main` and doesn't wait for releases.
+After `0.9` comes `0.10`, not `1.0`. A version ending in `-beta.1` or `-rc.1` is for trying out a release before it's ready.
 
-To release: update [CHANGELOG.md](../CHANGELOG.md), merge `dev` into `main`, tag the merge commit (`git tag -a v0.4.0 -m "v0.4.0 (beta)"`), push the tag, and create a GitHub Release marked as a pre-release.
+### Making a release
 
+For maintainers. The site at url.vet always runs the latest `main` and doesn't wait for a release.
 
-## Reporting Bugs
+1. Update the [changelog](../CHANGELOG.md).
+2. Merge `dev` into `main`.
+3. Tag the merge: `git tag -a v0.4.0 -m "v0.4.0 (beta)"`, then `git push origin v0.4.0`.
+4. Create a GitHub Release for the tag and mark it as a pre-release.
 
-1. Search existing issues first
-2. If not found, open a new issue with:
-   - Steps to reproduce
-   - Logs or screenshots
-   - Your environment (OS, browser, etc.)
+## Thank you
 
-
-<!-- ## Feature Requests
-
-Use the [Feature Request template](../../issues/new?template=feature_request.yml)
-Describe the use case and expected behavior. -->
-
-
-## Code of Conduct
-
-Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-
-## Thanks
-
-Your contributions make this project better — whether it's code, feedback, or documentation.
+Every report, fix and idea makes url.vet better at keeping people safe.

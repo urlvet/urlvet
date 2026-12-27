@@ -11,7 +11,7 @@ export type OgFont = {
 };
 
 const CSS_URL =
-  'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500';
+  'https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500';
 
 let cache: Promise<OgFont[]> | null = null;
 

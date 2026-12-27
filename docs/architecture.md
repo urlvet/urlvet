@@ -1,209 +1,215 @@
-# Architecture
+# How url.vet works
 
-## Overview
+<!-- languages -->
 
-url.vet is a real-time URL analysis engine. When a URL is submitted — via the web UI, Chrome extension, or REST API — the Go backend runs **21 concurrent analyzers** across 7 signal categories, aggregates a trust/risk score, assigns a verdict, and returns a fully explainable report. Results are cached in Valkey so repeat lookups are instant.
+**English** · [中文](zh/architecture.md) · [Español](es/architecture.md) · [Português (Brasil)](pt-BR/architecture.md) · [日本語](ja/architecture.md) · [Français](fr/architecture.md) · [Русский](ru/architecture.md) · [Deutsch](de/architecture.md) · [한국어](ko/architecture.md) · [Bahasa Indonesia](id/architecture.md) · [Türkçe](tr/architecture.md) · [Tiếng Việt](vi/architecture.md)
 
----
+<!-- /languages -->
 
-## System Architecture
+This page explains what happens when you check a link, what url.vet looks for, and how it decides on a verdict. The first half is for everyone. [For developers](#for-developers) covers the code.
 
-![url.vet Architecture](../assets/architecture.png)
+If you meet a word you don't know, look in the [glossary](glossary.md).
 
-Four containerized services run on Docker bridge networks: `urlvet-net`, and an internal one (`urlvet-chrome-net`) that holds only Chrome and the backend. The Go backend is the **only** service that makes outbound calls — the frontend, Chrome, and cache are strictly internal. Chrome loads pages through a filtering proxy inside the backend (see [security.md](security.md#ssrf-protection)).
+## The short version
 
-| Service | Container | Role | Port |
-|---|---|---|---|
-| `urlvet-web` | SvelteKit UI | Renders the web interface; proxies API calls to the backend | `:3000` prod · `:5173` dev |
-| `urlvet-backend` | Go REST API | Validates URLs, runs analyzers, aggregates scores, manages cache | `:8080` |
-| `urlvet-chrome` | Headless Chrome | Takes page screenshots and serves content via WebSocket (chromedp) | `:9222` |
-| `urlvet-valkey` | Valkey (Redis-compatible) | LRU result cache, volume-persisted across restarts | `:6379` |
+You give url.vet a link. It visits the page for you, runs 21 checks at the same time, and adds up what it finds. Then it gives you:
 
-**External services** (reached only by the backend over HTTPS/TCP):
-- **Threat lists** — PhishTank's list (default), URLhaus and OpenPhish (opt-in) are downloaded on a schedule and matched in memory; no per-scan call. PhishTank's API is called only while its list isn't loaded
-- **Google Safe Browsing / Web Risk** (opt-in) — Safe Browsing receives only 4-byte hash prefixes of the URL; Web Risk receives the URL
-- **DNS resolvers** — NS, MX, IP resolution checks
-- **RDAP / WHOIS servers** — domain age and registration data
+- a **score** from 0 to 100, where higher is safer
+- a **verdict**: Safe, Suspicious or Risky
+- the **reasons**, in plain English
 
-Clients (browser, Chrome extension, API consumers) communicate directly with the Go backend. The SvelteKit frontend forwards all `/api/v1/` requests server-side to avoid CORS complexity.
+There's no artificial intelligence making the decision. Every point comes from a rule that people can read.
 
----
+## The parts
 
-## Request Lifecycle
+![url.vet architecture](../assets/architecture.png)
 
-![url.vet Analyzer Pipeline](../assets/pipeline.png)
+url.vet is made of four parts. Each runs in its own *container*, a sealed box that keeps programs apart:
 
-```
-Client
-  │
-  │  GET /api/v1/analyze?url=...
-  ▼
-Go Backend
-  ├─ 1. Validate & normalize URL (add scheme if missing, keep the #fragment)
-  ├─ 2. Check Valkey cache
-  │      └─ HIT  → return full cached result immediately (sub-millisecond)
-  │      └─ MISS → continue
-  ├─ 3. Short link? Follow it (HTTP redirects, meta refresh, script, data-url
-  │      interstitials), through any further short links, up to 10 hops.
-  │      └─ Resolved   → scan the destination instead; the result carries `short_link`
-  │      └─ Unresolved → scan the short link itself, capped at Suspicious
-  ├─ 4. Launch 21 goroutines via sync.WaitGroup
-  │      ├─ Each task runs independently; panics are recovered per-task
-  │      ├─ Tasks share a read-only Input struct and write to a mutex-guarded Output
-  │      └─ All 21 complete (or timeout) before proceeding
-  ├─ 5. Apply exceptions (known false positives: well-known sites, same-brand
-  │      redirects, hosting platforms) → aggregate scores → assign verdict
-  ├─ 5b. Leads to another site (HTTP redirect, or a page that forwards by
-  │      script or meta refresh), from a ranked site or to an unknown one?
-  │      Scan the destination (up to 2 jumps, 12 s each) and
-  │      report that: trust from the destination only, plus the risks of the
-  │      link as given and of any hop on the way (`redirected_from`, `origin`)
-  ├─ 6. Store result in Valkey (24 h TTL) unless a check that could change it failed
-  └─ 7. Return: trust score · verdict · per-signal reasons · redirect chain ·
-              screenshot · per-task timings
-```
-
----
-
-## Detection Engine
-
-21 goroutines run across **7 signal categories**, producing **39 individual signals**. Every check emits a labeled reason string — good, bad, or neutral — so the final score is always fully explainable.
-
-### Scoring Formula
-
-```
-finalScore = clamp(50 + (trustScore − riskScore) × 0.5, 0, 100)
-```
-
-- **50** is the neutral baseline — an unknown URL with no signals scores exactly 50
-- Trust signals pull the score up; risk signals pull it down, each weighted at 0.5× so neither dominates
-- Both `trustScore` and `riskScore` are individually clamped to 0–100 before the formula runs
-
-| Range | Verdict |
-|---|---|
-| ≥ 65 | Safe |
-| 30 – 64 | Suspicious |
-| < 30 | Risky |
-
-Two signals cap the verdict at **Suspicious** (score 64) instead of adding risk, because a well-known host's reputation would otherwise carry them to Safe: a program download from a host anyone can upload to (GitHub releases, Google Drive, Dropbox…), and a short link whose destination couldn't be found.
-
-### Signal Categories
-
-**URL Signals** — 8 checks, purely structural, no network call
-
-1. Raw IP address as hostname
-2. Punycode / IDN encoding (lookalike domain spoofing)
-3. URL shortener — followed to its destination, which is scanned instead (see step 3 above)
-4. Excessive URL length (over 150 characters; not counted on well-known sites)
-5. Excessive URL path depth (over 6 path segments; not counted on well-known sites)
-6. Phishing keywords in URL path (`login`, `verify`, `secure`, `update` …)
-7. Excessive subdomain count
-8. Non-ASCII Unicode characters in hostname (IDN homograph attack)
-
-**HTTP / Network** — 4 checks, single HTTP request via `httpCombinedTask`
-
-9. Redirect chain hop count (only counted when the chain leaves the site)
-10. Cross-domain redirect (not counted for a well-known site moving to a well-known or same-brand address, e.g. github.com → githubusercontent.com)
-11. HSTS support, read from the scanned site's own HTTPS response rather than the last hop
-12. HTTP status code
-
-**DNS** — 3 checks
-
-13. NS record validity
-14. MX record validity
-15. IP resolution
-
-**TLS / SSL** — 2 checks, single TLS handshake to the link's own host
-
-16. TLS presence, and a certificate issued for a different hostname (browsers show a full-page warning)
-17. Certificate chain — validity, expiry, issuer, CT log status, known-bad fingerprints
-
-**Domain Intelligence** — 6 checks
-
-18. Domain rank (position in top-1M global popularity list). Unranked only counts against a site that's new or of unknown age
-19. TLD trust / risk / ICANN status, and hosting platforms: a customer's subdomain on a hosting service or site builder (`*.github.io`, `*.vercel.app`, `*.weebly.com`, `*.godaddysites.com`…) is judged as its own site, without the provider's rank or age
-20. Domain age via RDAP/WHOIS: under 30 days and under 90 days count as risk, 3–12 months is neutral, over 1, 3 and 5 years add increasing trust. Registries that don't publish a creation date (.de, .eu) give no age either way
-21. DNSSEC (cryptographic DNS response integrity)
-22. Shannon entropy score (flags algorithmically generated domains)
-23. Typosquatting (edit distance to the 5,000 most-visited sites) and combo-squatting (514 curated brand names inside the domain; weighs more on free hosting subdomains)
-
-**Content Analysis** — 12 checks, one HTTP GET to fetch the page (non-HTML responses such as downloads aren't parsed)
-
-24. Login form (a password field, or an email/username field with a sign-in, next or verify button) on an unranked or new domain
-25. Payment form (credit card, CVV fields)
-26. Personal information form
-27. Hidden `<iframe>` (credential theft / clickjacking vector)
-28. Tracking pixels (1×1 hidden images)
-29. Brand claimed in the page title vs. the hosting domain — 514 brands across banking, payments, crypto, shopping, delivery, telecoms, government and more. Lookalike letters (Ç, Cyrillic а) are folded first, and the page's own address is ignored. Bare brand names only count on a page asking for a login or payment, or on a hosting subdomain; well-known sites may mention brands
-30. Form submitting to an external domain
-31. Password field over unencrypted HTTP
-32. Script or meta-refresh redirect, to a raw IP address or (on a near-empty page) another site
-33. Host or CDN warning page in place of the site (Cloudflare's "Suspected Phishing" interstitial, a 451 takedown)
-34. Page served from a WordPress system folder (`wp-content`, `wp-includes`, `wp-admin`), where phishing kits hide on hacked sites
-35. Program download (`.exe`, `.msi`, `.apk`, `.dmg`…): caps the verdict at Suspicious on hosts anyone can upload to, adds risk on unknown sites
-
-**Threat Intelligence** — 4 checks
-
-36. On a locally held threat list (PhishTank by default; URLhaus, OpenPhish opt-in) — exact link
-37. Other pages on the same host are listed — only where one owner controls the host (a hosting subdomain, or a domain under a year old)
-38. Google Safe Browsing / Web Risk (opt-in)
-39. PhishTank API, only while its list isn't loaded
-
----
-
-## Code Layout
-
-```
-server/
-├── cmd/urlvet/           entry point — init, router setup, graceful shutdown
-├── internal/
-│   ├── analyzer/
-│   │   ├── analyze.go      task registration, cache integration
-│   │   ├── runner.go       goroutine runner with panic recovery
-│   │   ├── tasks.go        21 task implementations
-│   │   ├── exceptions.go   known false positives cleared before scoring
-│   │   └── result.go       score aggregation, verdict assignment
-│   ├── handler/
-│   │   ├── router.go       Gin router, middleware wiring
-│   │   ├── analyze.go      /api/v1/analyze handler
-│   │   └── middleware/     rate limiter, auth, Prometheus, request logger
-│   ├── service/
-│   │   ├── checks/         individual analyzer implementations, short-link resolver
-│   │   ├── screenshot/     headless Chrome integration (chromedp)
-│   │   ├── cache/          Valkey client wrapper
-│   │   ├── threatfeeds/    local threat lists, PhishTank, Safe Browsing, Web Risk
-│   │   └── typosquat/      brand similarity engine
-│   ├── constants/          brands, URL shorteners, TLD lists, hosting and upload hosts, TTLs
-│   ├── logger/             centralized slog-based logger (colors in DEV, JSON in prod)
-│   └── admintoken/         admin JWT issuance and verification
-web/
-├── website/                SvelteKit UI
-└── chrome-extension/       browser extension
-docker/
-├── dev/                    dev Compose (hot reload, exposed ports)
-└── prod/                   prod Compose (optimized builds, restart policies)
-docs/                       API reference, setup guide, architecture, security
-```
-
----
-
-## Deployment
-
-Two fully separated Docker Compose stacks share the same image definitions but differ in configuration:
-
-| | Dev | Prod |
+| Part | Name in Docker | What it does |
 |---|---|---|
-| Backend | Air hot-reload, source mounted as volume | Compiled binary in distroless image |
-| Frontend | Vite dev server `:5173` | Static build served by Nginx `:3000` |
-| Chrome | Same `chromedp/headless-shell` image | Same |
-| Valkey | Port exposed (`:6379`) for local inspection | Port not exposed; internal only |
-| ENV | `ENV=DEV` — colored logs, debug endpoints | `ENV=PROD` — JSON logs, info level only |
+| Website | `urlvet-web` | The pages you see in your browser |
+| Backend | `urlvet-backend` | The brain. It runs the checks and works out the score |
+| Chrome | `urlvet-chrome` | A browser without a window. It takes the picture of the page that you see next to the result |
+| Cache | `urlvet-valkey` | A short-term memory. It keeps results for 24 hours, so checking the same link again is instant |
 
-Start everything with one command:
+Your browser loads the website, and the website then talks to the backend. The [Chrome extension](../web/chrome-extension/README.md) and other programs can talk to the backend too.
 
-```bash
-make start       # production stack
-make dev         # development stack (hot reload)
+**Only the backend can reach the internet.** Chrome opens pages that may be dangerous, so it's locked in: everything it loads passes through a filter in the backend. See [Security](security.md#ssrf-protection).
+
+To do its checks, the backend contacts:
+
+- the website you're checking
+- DNS servers, which turn names like `example.com` into addresses
+- registration records (RDAP and WHOIS), which say when a domain was registered
+- lists of known bad links. These are downloaded in advance, so their owners don't learn which links you check
+- Google, only if whoever runs the server turned that on. [What Google sees](configuration.md#threat-feeds-also-serverenv) depends on the service
+
+## What happens when you check a link
+
+![url.vet scan pipeline](../assets/pipeline.png)
+
+1. **Tidy up the link.** If you typed `example.com`, it becomes `https://example.com`.
+2. **Look in the cache.** If someone checked this link in the last 24 hours, you get that result straight away.
+3. **Follow short links.** A link like `bit.ly/abc` tells you nothing about where it goes. url.vet follows it, up to 10 steps, and checks the page at the end. If it can't find the end, the verdict can't be better than Suspicious.
+4. **Run 21 checks at the same time.** They get 15 seconds. If one is too slow, the result says which one is missing.
+5. **Remove false alarms.** Some things look odd but are normal on well-known sites.
+6. **Work out the score and verdict.**
+7. **Follow the link if it leads somewhere else.** Some links send you on to a different website. What matters is where you end up, so url.vet checks that page too. A famous website at the start can't make a bad page at the end look safe.
+8. **Save the result** for 24 hours, unless an important check failed.
+9. **Show you the result.** The picture of the page is made separately and can appear a little later.
+
+## How the score works
+
+Each check can add **trust points** (good signs) or **risk points** (warning signs). Each total goes from 0 to 100.
+
+### Scoring formula
+
+```
+score = 50 + (trust − risk) ÷ 2
 ```
 
-See [docs/setup.md](setup.md) for full setup instructions including `.env` configuration.
+A link that url.vet knows nothing about gets 50, right in the middle. Good signs push the score up and warning signs push it down.
+
+| Score | Verdict | What it means |
+|---|---|---|
+| 65 to 100 | **Safe** | Nothing worrying was found, and there are good signs |
+| 30 to 64 | **Suspicious** | Be careful. Something is off, or too little is known |
+| 0 to 29 | **Risky** | Strong warning signs. Don't enter any information |
+
+**An example.** A site has 80 trust points and 10 risk points. Its score is 50 + (80 − 10) ÷ 2 = 85, so it's Safe.
+
+**Two things can never be Safe**, however trusted the website is:
+
+- **a program download from a site where anyone can upload files**, such as GitHub or Google Drive. The site is trustworthy, but the person who uploaded the file may not be
+- **a short link that can't be followed**, because nobody knows where it goes
+
+Their score stops at 64.
+
+## What url.vet checks
+
+The 21 checks look for 39 signs, in seven groups.
+
+**The link itself** (8 signs). These need no internet connection.
+
+1. It uses a bare number (an IP address) instead of a name
+2. It uses *punycode*, a way of writing foreign letters that can hide a fake name
+3. It's a short link. Then the page it leads to is checked instead
+4. It's very long, over 150 characters
+5. It has many parts, more than 6 folders deep
+6. It contains words that phishing links often use, such as `login`, `verify`, `secure` or `update`
+7. It has too many parts before the domain name, as in `login.bank.secure.example.com`
+8. It has foreign letters that look like normal ones, such as a Russian `а` in `аpple.com`
+
+Signs 4 and 5 don't count against well-known sites.
+
+**The connection** (4 signs)
+
+9. It bounces through many addresses before it arrives
+10. It ends up on a different website. This doesn't count when a well-known site sends you to another well-known site or to one of its own
+11. The site insists on secure connections (HSTS)
+12. The page loads properly or shows an error
+
+**The domain's address records, DNS** (3 signs)
+
+13. The domain has working name servers
+14. It can receive email
+15. The name leads to a real address
+
+**The security certificate** (2 signs). This is what's behind the padlock in your browser.
+
+16. There is one, and it was made for this website
+17. It's valid, hasn't expired, comes from a known issuer and is publicly recorded
+
+**The domain's history and name** (6 signs)
+
+18. How popular the site is, from a list of the million most visited. Not being on the list counts against a site only if it's new or its age is unknown
+19. The ending, such as `.gov` (trusted) or one that scammers use a lot. Free hosting counts here too: a page like `someone.github.io` is judged on its own, not on GitHub's reputation
+20. How old the domain is. Under 90 days is a warning sign, because phishing sites are usually brand new. Over a year is a good sign, and more so after 3 and 5 years. Some countries don't publish this, and then it counts neither way
+21. Whether its address records are digitally signed (DNSSEC)
+22. Whether the name looks like random letters made by a computer
+23. Whether the name imitates a known one: a misspelling of one of the 5,000 most visited sites (`paypa1.com`), or one of 500+ brand names with extra words (`paypal-login.com`)
+
+**The page** (12 signs)
+
+24. It asks you to log in, on a site that's new or unknown
+25. It asks for card details
+26. It asks for personal information
+27. It has a hidden frame, which can be used to steal clicks or passwords
+28. It has invisible tracking images
+29. Its title names a brand that doesn't own the domain. url.vet knows 500+ brands, from banks to delivery companies
+30. A form sends what you type to a different website
+31. It asks for a password without a secure connection
+32. A script sends you on to another website
+33. The hosting company has replaced the page with a warning
+34. The page sits in one of WordPress's own folders, where criminals hide pages on hacked sites
+35. It downloads a program (`.exe`, `.msi`, `.apk`, `.dmg` and so on)
+
+**Lists of known bad links** (4 signs)
+
+36. This exact link has been reported. PhishTank's list is always used; URLhaus and OpenPhish can be turned on
+37. Other pages on the same site have been reported. This counts only where one person controls the whole site
+38. Google Safe Browsing or Web Risk warns about it, if turned on
+39. PhishTank knows it when asked directly. This happens only until its list has loaded
+
+---
+
+## For developers
+
+### Where the code is
+
+```
+server/                     the backend, in Go
+├── cmd/urlvet/             where the program starts
+├── internal/
+│   ├── analyzer/           runs the checks and scores the result
+│   │   ├── analyze.go      the order of steps, short links, the cache
+│   │   ├── runner.go       runs the checks at the same time, with a time limit
+│   │   ├── tasks.go        the 21 checks
+│   │   ├── exceptions.go   known false alarms, removed before scoring
+│   │   ├── redirects.go    which destinations to follow
+│   │   └── result.go       points, verdict and reasons
+│   ├── handler/            the web addresses (endpoints) and what they return
+│   │   ├── router.go       the list of all endpoints
+│   │   └── middleware/     request limit, admin sign-in, metrics, request log
+│   ├── service/
+│   │   ├── checks/         the code behind each check, and safe connections
+│   │   ├── screenshot/     page previews, and Chrome's filter
+│   │   ├── cache/          talks to Valkey
+│   │   ├── threatfeeds/    lists of bad links, and Google's services
+│   │   ├── typosquat/      lookalike names
+│   │   ├── domaininfo/     domain age and registration
+│   │   └── rank/           popularity
+│   ├── constants/          brands, short-link services, hosting companies, cache times
+│   ├── logger/             logs, with links and IP addresses removed
+│   └── admintoken/         admin sign-in tokens
+web/
+├── website/                the website, in SvelteKit
+└── chrome-extension/       the Chrome extension
+docker/
+├── dev/                    development version
+└── prod/                   normal version
+docs/                       these pages, with a folder for each other language
+```
+
+### How a scan runs
+
+- `GET /api/v1/analyze?url=…` goes to `handler/analyze.go`, which calls `analyzer.Analyze`.
+- Each check is a *task* that runs in its own goroutine. Tasks share a read-only `Input` and write to an `Output` protected by a lock. If one crashes, the others carry on.
+- The whole scan has 15 seconds. A followed destination gets its own 12 seconds, and at most two are followed.
+- With a followed destination, trust comes only from where the link ends. Risk also comes from the link itself and any stops on the way. The report shows these in `redirected_from` and `origin`.
+- `applyExceptions` runs before `GenerateResult`, which gives points and writes the reasons.
+- A result isn't cached if a check that could change the verdict failed.
+
+### The two versions
+
+| | Development | Normal (production) |
+|---|---|---|
+| Start with | `make dev-start` | `make start` |
+| Backend | Rebuilds when you edit the code | One compiled program, on Alpine Linux |
+| Website | Vite, on port 5173 | Ready-made files served by Caddy, on port 3000 |
+| Cache port 6379 | Open to your own computer | Closed |
+
+Docker uses two networks. `urlvet-net` connects the website, backend and cache. `urlvet-chrome-net` connects only Chrome and the backend, and has no internet access.
+
+To run either version, see [Setup](setup.md). For the reasons behind these choices, see [Design decisions](design-decisions.md).

@@ -6,17 +6,23 @@
 
 **网站：[url.vet](https://url.vet)**
 
-开源 URL 安全检测引擎 — 粘贴任意链接，实时获取信任评分、完整可解释的检测报告，以及带有页面预览的可分享安全报告。
+不确定一个链接是否安全？把它粘贴到 url.vet。它会替你访问页面、寻找诈骗的迹象，然后给出评分、明确的结论和页面截图，并用通俗的语言说明每一条原因。
 
-[![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev)
+**免费开源 · 无需注册 · 网站、Chrome 扩展和 API · 可用 Docker 运行自己的版本**
+
+[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-orange?logo=svelte)](https://svelte.dev)
 [![License](https://img.shields.io/badge/License-AGPL--3-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/urlvet/urlvet?style=social)](https://github.com/urlvet/urlvet)
 [![Last Commit](https://img.shields.io/github/last-commit/urlvet/urlvet)](https://github.com/urlvet/urlvet/commits/main)
 
-[English](./README.md) | 中文
+<!-- languages -->
 
-[⚡ 快速开始](#快速开始) · [⚙️ 检测引擎](#检测引擎) · [🏛 架构](#架构) · [📚 文档](#文档) · [🤝 贡献](#贡献)
+[English](README.md) · **中文** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+
+<!-- /languages -->
+
+[⚡ 快速开始](#快速开始) · [⚙️ 工作原理](#工作原理) · [🏛 组成部分](#组成部分) · [📚 文档](#文档) · [🤝 贡献](#贡献)
 
 <sub>英文名 URLvet · 原名 SafeSurf</sub>
 
@@ -24,9 +30,7 @@
 
 ---
 
-## 钓鱼检测演示
-
-> 粘贴 URL → 实时获取**信任评分、检测结论与详细报告**。
+## 效果演示
 
 ![钓鱼检测演示](assets/demo.gif)
 
@@ -34,23 +38,38 @@
 
 ## 快速开始
 
+**只想检查一个链接？** 直接打开 [url.vet](https://url.vet)，无需安装任何东西。
+
+**想运行自己的版本？** 你需要 [Docker](https://docs.docker.com/get-started/get-docker/)，这是一个免费程序，会替你运行 url.vet 及其所需的一切。然后打开终端，按以下步骤操作。
+
+**1. 下载 url.vet 并创建配置文件：**
+
 ```bash
 git clone https://github.com/urlvet/urlvet.git
 cd urlvet
+cp server/.env.example server/.env
+cp docker/prod/.env.sample docker/prod/.env
+```
+
+**2. 填写两个密钥。** 运行两次 `openssl rand -hex 32`，生成两个随机密码。一个填在 `server/.env` 文件的 `ADMIN_JWT_SECRET=` 后面，另一个填在 `docker/prod/.env` 文件的 `CACHE_PASSWORD=` 后面。
+
+**3. 启动。** 第一次需要几分钟：
+
+```bash
 make start
 ```
 
-打开 Web UI：**[localhost:3000](http://localhost:3000)**
+**4. 在浏览器中打开 [localhost:3000](http://localhost:3000)**，检查一个链接试试。
 
-详细配置指南：[docs/setup.md](docs/setup.md)
+第一次接触这些？[安装指南](docs/zh/setup.md)逐步讲解，包括 Windows。遇到问题请看[故障排查](docs/zh/troubleshooting.md)。想让别人通过互联网使用，请看[部署指南](docs/zh/deployment.md)。
 
-## 功能概览
+## 你能得到什么
 
-- 实时扫描，即时出结果
-- 21 个分析器，39 个信号，完全可解释
-- HTTP API + Web UI + Chrome 扩展
-- 可解释评分（无黑盒 ML 模型）
-- 简单的 Docker 一键部署，完全可自托管
+- **明确的结论**：安全、可疑或高风险，并给出 0 到 100 的评分
+- **具体原因**：用通俗的语言说明 url.vet 发现了什么
+- **页面截图**：不用自己打开页面
+- **实时检查**：查看页面当前的样子，而不只是翻查旧记录
+- **保护隐私**：无需账号，没有 Cookie，也没有追踪器
 
 ## 横向对比
 
@@ -76,43 +95,74 @@ make start
 ## 适用人群
 
 - 普通用户：检测可疑链接
-- 注重隐私的用户：无需账号，没有 Cookie 和追踪器，日志中不记录 IP 和被扫描的链接。你检测的网站只会看到我们的服务器，永远看不到你
+- 注重隐私的用户：无需账号，没有 Cookie 和追踪器，日志中不记录你的 IP 和完整链接。你检测的网站只会看到我们的服务器，永远看不到你
 - 开发者：集成 URL 分析能力
 - 安全团队：构建检测流水线
 - 安全研究人员
 
-## API 示例
+## Vetty
 
-通过 HTTP 分析 URL：
+Vetty 是网站角落里的回形针。他会带你熟悉网站，并帮助你理解检查结果。他的灵感来自旧版办公软件中的回形针助手 Clippy。
+
+## 在你自己的程序中使用
+
+url.vet 提供 API，让其他程序也能检查链接。向它发送一个链接：
 
 ```bash
 curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 ```
 
-**示例响应：**
+返回的结论和原因都在 `result` 中。以下是删减后的示例：
 
 ```json
 {
   "url": "https://example.com",
-  "trust_score": 100,
-  "verdict": "Safe",
-  "reasons": {
-    "good_reasons": [...]
-  }
+  "domain": "example.com",
+  "result": {
+    "risk_score": 5,
+    "trust_score": 100,
+    "final_score": 98,
+    "verdict": "Safe",
+    "reasons": {
+      "good_reasons": ["Long-standing domain history (31 years 2 months)."],
+      "neutral_reasons": ["No email server configured for this domain."],
+      "bad_reasons": null
+    }
+  },
+  "incomplete": false
 }
 ```
 
-完整响应结构 → [docs/api.md#example](docs/api.md#example)
+完整的返回内容请看 [API 参考](docs/zh/api.md)。
 
-## 检测引擎
+## 工作原理
 
-**21 个并发 goroutine** 运行于 **7 个信号类别**，产生 **39 个独立信号**。每项检查都会输出一条原因字符串（正面、负面或中性），因此最终评分始终完全可解释，没有黑盒判定。
+url.vet 同时运行 21 项检查，寻找 39 种好的或坏的迹象。每一种都会增加信任或风险，合起来就是评分：
 
-评分公式：`finalScore = clamp(50 + (trustScore − riskScore) × 0.5)` → **高风险** < 30 · **可疑** 30–64 · **安全** ≥ 65
+| 评分 | 结论 | 含义 |
+|---|---|---|
+| 65 到 100 | **安全** | 没有发现令人担心的问题，并且有好的迹象 |
+| 30 到 64 | **可疑** | 请小心。有不对劲的地方，或者已知信息太少 |
+| 0 到 29 | **高风险** | 有明显的危险迹象。不要输入任何信息 |
 
-短链接会先被追踪（包括连续的多个短链接），实际扫描的是它最终指向的页面。
+如果 url.vet 对一个链接一无所知，评分就是中间值 50。像 `bit.ly/abc` 这样的短链接会先被追踪，实际检查的是它指向的页面。
 
-> 50 为中性基线——没有任何信号的 URL 得分恰好为 50（可疑），这是对未知 URL 的正确默认值。信任信号拉高评分，风险信号拉低评分，各以 0.5× 加权，两者互不压制。公式运算前，两个分数分别被限制在 0–100 之间，防止单一灾难性信号淹没其他所有信息。
+检查的内容包括：
+
+| 类别 | 例子 |
+|---|---|
+| **链接本身** | 用数字代替域名、看起来正常但其实不同的字母、`login` 或 `verify` 之类的词 |
+| **连接** | 是否跳转到其他网站、是否使用安全连接 |
+| **地址记录（DNS）** | 域名的设置是否正常 |
+| **安全证书** | 是否有效，是否属于这个网站 |
+| **域名** | 注册了多久、有多少人访问，以及名称是否模仿 500 多个品牌之一（`paypal-login.com`） |
+| **页面** | 要求输入密码或银行卡信息的表单、与网址不符的品牌名、隐藏内容、程序下载 |
+| **已知恶意链接列表** | PhishTank；也可启用 URLhaus、OpenPhish 和 Google |
+
+结论不由 AI 决定。每一分都来自人能读懂的规则，所以 url.vet 总能告诉你原因。
+
+<details>
+<summary>查看全部 39 种迹象</summary>
 
 **URL 信号**（8 项检测）
 
@@ -150,7 +200,7 @@ curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 20. 通过 RDAP/WHOIS 获取域名注册时间（90 天内 = 风险；超过 1、3、5 年 = 信任逐步增加）
 21. DNSSEC（DNS 响应的加密完整性）
 22. Shannon 熵值评分（标记算法生成的域名）
-23. 仿冒域名检测（访问量前 5,000 的网站）与组合仿冒检测（514 个精选品牌）
+23. 仿冒域名检测（访问量前 5,000 的网站）与组合仿冒检测（500 多个精选品牌）
 
 **内容分析**（12 项检测）
 
@@ -159,7 +209,7 @@ curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 26. 个人信息表单
 27. 隐藏的 `<iframe>`（凭据窃取 / 点击劫持载体）
 28. 跟踪像素（1×1 隐藏图片）
-29. 页面标题中声称的品牌与托管域名对比（514 个品牌；同形字母会先还原）
+29. 页面标题中声称的品牌与托管域名对比（500 多个品牌；同形字母会先还原）
 30. 表单提交至外部域名
 31. 未加密 HTTP 上的密码字段
 32. 脚本或 meta refresh 跳转（跳至原始 IP 或其他网站）
@@ -174,69 +224,47 @@ curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 38. Google Safe Browsing / Web Risk（需手动启用；Safe Browsing 只接收哈希前缀）
 39. PhishTank API（仅在其列表未加载时使用）
 
-![url.vet 分析器流水线](assets/pipeline.png)
+</details>
+
+![url.vet 分析器流水线](assets/zh/pipeline.png)
 
 ## 局限性
 
-- 基于启发式的检测可能产生误报
-- 无 ML 模型（有意为之，优先保证可解释性与可审计性）
+- **它可能出错。** 正规的新网站可能看起来可疑，非常高明的假网站也可能看起来正常。
+- **“安全”不等于保证。** 它只表示 url.vet 没有发现令人担心的问题。如果有消息催促你尽快操作，或向你索要钱财或密码，仍然要小心。
 
-本工具不提供安全保证，请与其他防御手段配合使用。
+## 组成部分
 
-## 架构
+url.vet 由四个在 Docker 中一起运行的程序组成：
 
-四个容器化服务运行于共享的 Docker bridge 网络中。Go 后端是唯一对外部 API 发起出站请求的服务——前端、Chrome 和缓存均为严格内部通信。
+![url.vet 架构图](assets/zh/architecture.png)
 
-![url.vet 架构图](assets/architecture.png)
-
-| 服务 | 职责 |
+| 部分 | 作用 |
 |---|---|
-| `urlvet-web` | SvelteKit UI — :3000（生产）· :5173（开发） |
-| `urlvet-backend` | Go REST API 与分析引擎 — :8080 |
-| `urlvet-chrome` | 无头 Chrome — WebSocket :9222 |
-| `urlvet-valkey` | Valkey（兼容 Redis）— :6379，LRU 缓存，持久化卷 |
+| **网站**（`urlvet-web`） | 你看到的页面，使用 SvelteKit 制作 |
+| **后端**（`urlvet-backend`） | 运行检查并计算评分，使用 Go 编写 |
+| **Chrome**（`urlvet-chrome`） | 为页面截图。它自身无法访问互联网，加载的所有内容都要经过后端的安全过滤 |
+| **缓存**（`urlvet-valkey`） | 将结果保存 24 小时，再次检查同一链接时立即返回 |
 
-### 请求生命周期
-
-1. 通过 UI 或 REST API 提交 URL
-2. 后端验证并规范化 URL（缺少协议头时自动推断）
-3. 检查 Valkey 缓存——命中则立即返回完整结果，无需重新分析
-4. 短链接会被追踪至目标页面，改为扫描该页面
-5. 未命中时：21 个 goroutine 通过 `sync.WaitGroup` 并发启动；每个任务的 panic 单独恢复，不影响整体请求
-6. 收集结果 → 汇总评分 → 分配结论
-7. 完整结果缓存至 Valkey（TTL 24 小时）并记录到扫描历史
-8. 返回响应——信任评分、检测结论、逐信号原因、重定向链、页面截图、各任务耗时
-
-```text
-server/
-  cmd/urlvet/           入口点
-  internal/analyzer/    goroutine 运行器、任务定义、评分汇总
-  internal/service/
-    checks/             各个独立分析器实现
-    screenshot/         无头 Chrome 集成
-    cache/              Valkey 客户端
-    threatfeeds/        威胁列表、PhishTank、Safe Browsing、Web Risk
-    typosquat/          品牌相似度引擎
-web/website/            SvelteKit UI
-web/chrome-extension/   浏览器扩展
-docker/                 开发与生产 Compose 配置
-docs/                   API、部署、架构、安全文档
-```
+更多内容请看[工作原理](docs/zh/architecture.md)。
 
 ## 文档
 
-| | |
+| 我想…… | 请看 |
 |---|---|
-| [部署配置](docs/setup.md) | 本地与 Docker 部署、Makefile 命令 |
-| [环境变量](docs/configuration.md) | 所有环境变量说明 |
-| [生产部署](docs/deployment.md) | VPS、反向代理、防火墙 |
-| [API 参考](docs/api.md) | 接口、频率限制、响应示例 |
-| [架构说明](docs/architecture.md) | 服务、请求生命周期、检测引擎 |
-| [安全](docs/security.md) | 管理员认证、密码哈希 |
-| [性能](docs/performance.md) | 延迟、资源占用、调优 |
-| [设计决策](docs/design-decisions.md) | 为什么这样构建 |
-| [运维](docs/maintenance.md) | 缓存、日志、备份 |
-| [词汇表](docs/glossary.md) | 术语与缩写 |
+| 在自己的电脑上运行 | [安装](docs/zh/setup.md) |
+| 放到服务器上供他人使用 | [部署](docs/zh/deployment.md) |
+| 解决问题 | [故障排查](docs/zh/troubleshooting.md) |
+| 修改设置 | [配置](docs/zh/configuration.md) |
+| 设置管理员密码 | [安全](docs/zh/security.md) |
+| 备份、查看日志 | [运维](docs/zh/maintenance.md) |
+| 了解它如何判断 | [工作原理](docs/zh/architecture.md) |
+| 查一个词的意思 | [词汇表](docs/zh/glossary.md) |
+| 在自己的程序中使用 | [API 参考](docs/zh/api.md) |
+| 添加到 Chrome | [Chrome 扩展](docs/zh/chrome-extension.md) |
+| 了解速度或设计原因 | [性能](docs/zh/performance.md) · [设计决策](docs/zh/design-decisions.md) |
+| 运行测试 | [测试](docs/zh/testing.md) |
+| 了解许可证 | [许可证说明](docs/zh/licensing.md) |
 
 交互式 API 文档（Swagger UI）：[api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html)
 
@@ -251,12 +279,16 @@ Copyright (C) 2021–2026 Abhishek K P
 url.vet 采用双重许可：
 
 - **社区版** — [GNU Affero General Public License v3.0](LICENSE)。可免费使用、修改和自托管。任何通过网络运行的修改版本必须向用户开放其源代码。
-- **商业版** — 为无法遵守 AGPL-3.0 的组织（如闭源 SaaS）提供单独的[商业许可证](COMMERCIAL.md)。
+- **商业版** — 为无法遵守 AGPL-3.0 的组织（如闭源 SaaS）提供单独的商业许可证。
+
+[许可证说明](docs/zh/licensing.md)用通俗的中文解释了两者的区别。
 
 ## 贡献
 
 - 发现 Bug？→ [提交 Issue](https://github.com/urlvet/urlvet/issues)
 - 有问题或想法？→ [发起讨论](https://github.com/urlvet/urlvet/discussions)
-- 想贡献代码？→ [CONTRIBUTING.md](.github/CONTRIBUTING.md)
+- 想帮忙？→ [贡献指南](docs/zh/contributing.md)。不会编程也可以
 
 如果这个项目对您有帮助，欢迎点个 Star ⭐
+
+<!-- translated from README.md 697ad9c76d10 -->

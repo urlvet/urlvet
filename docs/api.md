@@ -1,26 +1,41 @@
 # API Reference
 
-url.vet is built to be self-hosted: run your own copy with Docker (see [Setup](setup.md) and [Deployment](deployment.md)) and you get the same API on your own server, with your own limits and no one else's traffic.
+<!-- languages -->
 
-To try it before setting anything up, the public instance at `https://api.url.vet` serves the same endpoints. It's rate-limited (20 requests a minute per IP) and meant for trying things out, not for building on.
+**English** · [中文](zh/api.md) · [Español](es/api.md) · [Português (Brasil)](pt-BR/api.md) · [日本語](ja/api.md) · [Français](fr/api.md) · [Русский](ru/api.md) · [Deutsch](de/api.md) · [한국어](ko/api.md) · [Bahasa Indonesia](id/api.md) · [Türkçe](tr/api.md) · [Tiếng Việt](vi/api.md)
+
+<!-- /languages -->
+
+An *API* lets one program use another. With url.vet's API, your own program can check a link and get back the same result as the website.
+
+You send a request to a web address, and you get an answer in JSON, a text format that programs can read easily. You don't need an account or a key.
+
+This page is written for people who write code. If you only want to see what the API returns, [try it in your browser](#interactive-docs-swagger-ui).
+
+**Which address to use:**
+
+- **Your own copy:** `http://localhost:8080`, or your server's address. [Set one up](setup.md) for anything beyond trying it out.
+- **The public one:** `https://api.url.vet`. It's meant for trying things out, not for building on. Each visitor can make 20 requests a minute.
+
+The examples below use `localhost:8080`.
 
 ## Interactive Docs (Swagger UI)
 
-Every running server serves its own OpenAPI spec and a "Try it out" form:
+Swagger is a web page that lists every address in the API and has a **Try it out** button for each.
 
 | | Your server | Public instance |
 |---|---|---|
 | Swagger UI | `http://localhost:8080/swagger/index.html` | [api.url.vet/swagger/index.html](https://api.url.vet/swagger/index.html) |
-| Spec (JSON) | `http://localhost:8080/swagger/doc.json` | |
+| Machine-readable description | `http://localhost:8080/swagger/doc.json` | |
 
-The spec is also committed as `server/internal/docs/swagger.yaml`. To regenerate it after editing handler annotations:
+**For url.vet developers:** the description is also in `server/internal/docs/swagger.yaml`. After you change the comments above a handler, generate it again:
 
 ```bash
 cd server
 swag init -g cmd/urlvet/urlvet.go -o internal/docs
 ```
 
-Install the CLI once with: `go install github.com/swaggo/swag/cmd/swag@v1.16.4`
+Install the tool once with `go install github.com/swaggo/swag/cmd/swag@v1.16.4`.
 
 ---
 
@@ -30,43 +45,45 @@ Install the CLI once with: `go install github.com/swaggo/swag/cmd/swag@v1.16.4`
 GET /api/v1/analyze?url=<url>
 ```
 
-Runs every check in parallel and returns one scored report. This is the endpoint the website uses.
+Runs every check on a link and returns one report. The website uses this too, and it's the only address most programs need.
 
 ```bash
 curl "http://localhost:8080/api/v1/analyze?url=https://example.com"
 ```
 
-**Parameters**
+**What you send**
 
-| Name | In | Required | Notes |
-|---|---|---|---|
-| `url` | query | yes | Full URL or bare domain (`example.com`). Max 2048 characters. URL-encode it if it has its own query string. |
-
-**Responses**
-
-| Status | When | Body |
+| Name | Required | Notes |
 |---|---|---|
-| `200` | The scan ran | The report below |
-| `400` | `url` is missing, or isn't a valid URL | `{"error": "url query param is required"}` or `{"status": "ERROR", "error": "invalid url"}` |
-| `422` | The URL is valid but has nothing to scan (no usable domain) | `{"status": "ERROR", "error": "could not analyze this URL"}` |
-| `429` | Rate limit reached | `{"error": "too many requests", ...}` |
+| `url` | Yes | The link, such as `https://example.com/page` or just `example.com`. At most 2,048 characters. If the link contains `?`, `&` or `#`, [encode it](https://developer.mozilla.org/docs/Glossary/Percent-encoding) first |
 
-A scan takes 1 to 15 seconds. Checks still running at 15 seconds are dropped, and the report says which ones (see `incomplete` below).
+**What you get back**
+
+| Status | What happened | Answer |
+|---|---|---|
+| `200` | The link was checked | The report below |
+| `400` | The link is missing or isn't valid | `{"error": "url query param is required"}` or `{"status": "ERROR", "error": "invalid url"}` |
+| `422` | The link is written correctly, but has no website to check | `{"status": "ERROR", "error": "could not analyze this URL"}` |
+| `429` | Too many requests. Wait a minute | `{"error": "too many requests", ...}` |
+
+**How long it takes:** up to 15 seconds. Checks that aren't finished by then are left out, and the report [says which ones](#incomplete-scans). If the link leads to another website, add up to 12 seconds for each one, at most two. Set your program's time limit to at least 45 seconds.
+
+**The picture of the page** isn't in the report. Ask for it separately at [`/api/v1/screenshot`](#utility).
 
 ### Reading the result
 
-Most clients only need `result`:
+Most programs need only the part called `result`:
 
 | Field | Meaning |
 |---|---|
 | `result.verdict` | `Safe`, `Suspicious` or `Risky` |
 | `result.final_score` | 0 to 100, higher is safer. Below 30 is `Risky`, below 65 is `Suspicious`, 65 and up is `Safe` |
-| `result.risk_score` / `result.trust_score` | The two sides of the score, each 0 to 100. `final_score = 50 + (trust − risk) / 2`, rounded and clamped |
-| `result.reasons.bad_reasons` | Red flags, in plain English (`null` when there are none) |
-| `result.reasons.good_reasons` | Green flags |
-| `result.reasons.neutral_reasons` | Facts worth knowing that don't move the score |
+| `result.risk_score` / `result.trust_score` | The two sides of the score, each 0 to 100. See [how the score works](architecture.md#how-the-score-works) |
+| `result.reasons.bad_reasons` | Warning signs, in plain English. `null` if there are none |
+| `result.reasons.good_reasons` | Good signs. `null` if there are none |
+| `result.reasons.neutral_reasons` | Other facts worth knowing. `null` if there are none |
 
-The rest of the report is the raw evidence behind those reasons:
+The rest of the report holds the details behind those reasons. You can ignore it unless you want to show them or make your own decision:
 
 | Field | What it holds |
 |---|---|
@@ -88,7 +105,7 @@ The rest of the report is the raw evidence behind those reasons:
 
 ### Incomplete scans
 
-Some checks depend on other services (DNS, WHOIS/RDAP, the site itself, Google) and can fail or time out.
+Some checks depend on other servers, such as the website itself, and those can be slow or not answer. You still get a result, and these fields tell you what's missing.
 
 | Field | Meaning |
 |---|---|
@@ -98,7 +115,7 @@ Some checks depend on other services (DNS, WHOIS/RDAP, the site itself, Google) 
 
 ### Caching
 
-Complete results are cached for 24 hours per normalized URL, so repeat scans are instant and identical. Incomplete results are never cached, so scanning again retries the failed checks.
+url.vet remembers a finished result for 24 hours, so checking the same link again is instant and gives the same answer. Results with `incomplete` set to `true` aren't remembered, so you can try those again right away.
 
 ### Example response
 
@@ -311,59 +328,88 @@ Complete results are cached for 24 hours per normalized URL, so repeat scans are
 
 ## Other Endpoints
 
-The single-check endpoints below are mostly for debugging and are not covered in detail here; Swagger UI lists their parameters and responses.
+Most of these run one single check and are mainly useful for testing. [Swagger](#interactive-docs-swagger-ui) shows exactly what each one returns.
 
-All endpoints are under `/api/v1/`. `GET` endpoints accept a `url` query parameter (max 2048 chars).
+Unless the description says otherwise, add the link as `?url=`, as above.
 
 ### Analysis
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/v1/analyze` | Full URL analysis — runs all checks in parallel, returns scored report |
+| `GET` | `/api/v1/analyze` | Runs every check and returns the full report |
 | `POST` | `/api/v1/report` | Report a wrong result. JSON body: `url` (required), `verdict`, `score`, `expected_verdict` (`Safe`/`Suspicious`/`Risky`), `comment` (max 1000 chars). Appended as one JSON line to `REPORTS_FILE` (default `data/reports.jsonl`) |
 
-### URL Structure
+### The link itself
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/v1/length` | Check if URL exceeds safe length |
-| `GET` | `/api/v1/depth` | Check if URL path is suspiciously deep |
-| `GET` | `/api/v1/punycode` | Detect IDN/punycode characters |
-| `GET` | `/api/v1/ip/check` | Detect raw IP address usage |
-| `GET` | `/api/v1/url-shortener` | Detect known URL shortener services |
-| `GET` | `/api/v1/trusted-tld` | Check for trusted TLD (gov/edu) |
-| `GET` | `/api/v1/risky-tld` | Check for high-risk TLD |
+| `GET` | `/api/v1/length` | Is the link unusually long? |
+| `GET` | `/api/v1/depth` | Does it have unusually many parts? |
+| `GET` | `/api/v1/punycode` | Does it use punycode, which can hide a fake name? |
+| `GET` | `/api/v1/ip/check` | Does it use a number (IP address) instead of a name? |
+| `GET` | `/api/v1/url-shortener` | Is it a short link? |
+| `GET` | `/api/v1/trusted-tld` | Does it have a trusted ending, such as `.gov`? |
+| `GET` | `/api/v1/risky-tld` | Does it have an ending that scammers use a lot? |
 
-### DNS / Infrastructure
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/v1/ip/resolve` | Resolve domain to IP addresses |
-| `GET` | `/api/v1/rank` | Global popularity rank of the domain |
-| `GET` | `/api/v1/domain-info` | WHOIS / RDAP registration data |
-
-### Security
+### Domain
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/v1/hsts` | Check if host enforces HSTS |
-| `GET` | `/api/v1/redirects` | Follow and report redirect chain |
-| `GET` | `/api/v1/status-code` | Fetch HTTP status code |
+| `GET` | `/api/v1/ip/resolve` | Which IP addresses does the domain lead to? |
+| `GET` | `/api/v1/rank` | How popular is the website? |
+| `GET` | `/api/v1/domain-info` | When was the domain registered, and with which company? |
+
+### Connection
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/hsts` | Does the site insist on secure connections (HSTS)? |
+| `GET` | `/api/v1/redirects` | Where does the link lead, step by step? |
+| `GET` | `/api/v1/status-code` | Does the page load, or show an error? |
 
 ### Utility
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/health` | Service liveness check |
+| `GET` | `/health` | Is url.vet running? |
 | `GET` | `/api/v1/health` | Same, versioned |
-| `GET` | `/api/v1/screenshot` | Headless screenshot of the URL. `400` if it leads to a private address, `503` when too many are in progress |
-| `DELETE` | `/api/v1/admin/cache` | Flush the Valkey cache (admin Bearer token) |
-| `GET` | `/metrics` | Prometheus metrics scrape endpoint. `404` unless the client is on this host or a private network |
-| `GET` | `/swagger/*` | Swagger UI and spec |
+| `GET` | `/api/v1/screenshot` | A picture of the page, as a PNG file. `400` if it leads to a private address, `503` when too many are in progress |
+| `GET` | `/metrics` | Numbers for [monitoring](performance.md#prometheus-metrics). `404` unless the client is on this host or a private network |
+| `GET` | `/swagger/*` | The Swagger page |
+
+### Admin
+
+These need the admin password. [Set one](security.md#setup) first.
+
+Sign in to get a *token*, a temporary pass that lasts 24 hours:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/admin/login \
+  -H "Content-Type: application/json" -d '{"password":"your-password"}'
+# {"token":"..."}
+```
+
+Then send the token with every request, in a header: `Authorization: Bearer <token>`. Without it, you get a `401`.
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/v1/admin/login` | JSON body: `password`. Returns `token`. `401` for a wrong password, `503` when no password is configured. Limited to 5 attempts a minute per IP |
+| `GET` | `/api/v1/admin/stats` | Counts, cache hit rate, average duration, top domains and verdicts, over the last 100 scans |
+| `GET` | `/api/v1/admin/recent` | The last 100 scans (`scans`), newest first |
+| `GET` | `/api/v1/admin/errors` | The last 50 check errors (`errors`), newest first |
+| `GET` | `/api/v1/admin/reports` | "Wrong result" reports from users (`reports`), newest first |
+| `DELETE` | `/api/v1/admin/reports/{id}` | Delete a report |
+| `GET` | `/api/v1/admin/cache` | Every cache entry (`keys`), with its `prefix`, `ttl_seconds` and `value` |
+| `DELETE` | `/api/v1/admin/cache/{key}` | Delete one cache entry |
+| `DELETE` | `/api/v1/admin/cache` | Delete every cache entry |
+
+Stats, recent scans and errors are kept in memory, so they start empty after a restart.
 
 ### Lists (for the browser extension)
 
-Both send an `ETag` and answer `304 Not Modified` to a matching `If-None-Match`, so clients only download a list when it changes.
+A program can download these and look links up by itself, without sending them anywhere. The [Chrome extension](../web/chrome-extension/README.md) uses the list of known sites to skip the ones it doesn't need to check.
+
+Both support `ETag`: send the value back as `If-None-Match`, and you get a short `304 Not Modified` unless the list has changed.
 
 | Method | Path | Description |
 |---|---|---|
@@ -372,9 +418,9 @@ Both send an `ETag` and answer `304 Not Modified` to a matching `If-None-Match`,
 
 ---
 
-## Rate Limiting
+## Request Limit
 
-20 requests per minute per IP. Headers returned on every response:
+Each visitor (IP address) can make 20 requests a minute, across the whole API. Every answer tells you how many are left:
 
 ```
 X-RateLimit-Limit: 20
@@ -382,13 +428,17 @@ X-RateLimit-Remaining: 19
 X-RateLimit-Reset: <unix timestamp>
 ```
 
-Exceeding the limit returns `429 Too Many Requests`.
+`Reset` is a Unix timestamp, the number of seconds since 1970.
+
+After the limit, you get status `429`, and `retry_after` says how many seconds to wait. If these headers are missing, the cache isn't running, and there's no limit either.
+
+On your own server you can change the limit: see [performance.md](performance.md#tuning-knobs).
 
 ---
 
-## Error Format
+## Errors
 
-All 4xx/5xx responses return JSON:
+If something goes wrong, the status is 400 or higher, and the answer explains the problem. Some answers also have `"status": "ERROR"`.
 
 ```json
 { "error": "description of the problem" }

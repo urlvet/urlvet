@@ -1,94 +1,103 @@
 # Performance
 
-## Scan latency
+<!-- languages -->
 
-A full analysis (`/api/v1/analyze`) runs 21 checks concurrently. Wall time is dominated by the slowest check in the batch.
+**English** · [中文](zh/performance.md) · [Español](es/performance.md) · [Português (Brasil)](pt-BR/performance.md) · [日本語](ja/performance.md) · [Français](fr/performance.md) · [Русский](ru/performance.md) · [Deutsch](de/performance.md) · [한국어](ko/performance.md) · [Bahasa Indonesia](id/performance.md) · [Türkçe](tr/performance.md) · [Tiếng Việt](vi/performance.md)
 
-| Scenario | Typical latency |
+<!-- /languages -->
+
+This page explains how fast url.vet is, what it needs from your server, and what you can change.
+
+## How long a check takes
+
+| Situation | Usual time |
 |---|---|
-| Cache hit (Valkey) | < 5 ms |
-| Cache miss — structural checks only | 100–300 ms |
-| Cache miss — with DNS + TLS + WHOIS | 400–900 ms |
-| Cache miss — with content fetch + screenshot | 2–15 s |
-| Cache miss — with slow WHOIS server | up to 30 s |
-| Short link | + 0.5–8 s per hop to find the destination, then a full scan of it |
+| Someone checked the link in the last 24 hours | Instant |
+| A normal website | Under a second to a few seconds |
+| A slow website, or slow registration records | Up to 15 seconds |
+| A short link | A few seconds more, to find where it leads |
+| A link that sends you to another website | Up to 12 seconds more for each site, at most two |
 
-Screenshot is the single biggest latency contributor. It runs headless Chrome, navigates to the page, and waits for network idle — this can take 5–30s on slow or complex pages.
+All 21 checks run at the same time, so the total time is about as long as the slowest one. That's usually looking up the domain's registration or loading the page.
 
----
+After 15 seconds, url.vet stops waiting. You still get a result, and it says which checks are missing.
 
-## Concurrency model
+The picture of the page is made separately, so it never delays the verdict.
 
-21 goroutines launch simultaneously via `sync.WaitGroup`. Each goroutine is independent — a slow or hung check does not block others. Panics are recovered per-goroutine so one failing check does not abort the request.
+## What your server needs
 
-Go goroutines are cheap (~2KB initial stack, grows on demand). 21 concurrent goroutines per request adds negligible scheduling overhead.
+| Part | Memory it usually uses |
+|---|---|
+| Chrome (page previews) | 300 to 600 MB |
+| Backend | 60 to 170 MB |
+| Cache | 10 to 512 MB. It grows as people check links, then stops |
+| Website | 20 to 50 MB |
 
-Threat lists are matched in memory, so they add no per-scan network call. Google Safe Browsing is one HTTPS request per URL (cached for an hour).
+A server with 2 GB of memory is comfortable. When nobody is checking links, url.vet uses almost no processor time.
 
----
-
-## Caching impact
-
-The Valkey cache with 24h TTL dramatically reduces load for repeated URLs. Cache hit rate grows quickly for any deployment that sees repeat traffic (e.g. the same phishing URL submitted multiple times during a campaign).
-
-At the 256MB Valkey memory limit with `allkeys-lru` eviction, the cache holds roughly 5,000–20,000 full results depending on response size.
-
----
-
-## Rate limiting
-
-20 requests per minute per IP, enforced in the `RateLimiter` middleware backed by Valkey. Applies to all `/api/v1/` endpoints. Sets `X-RateLimit-*` headers, and over the limit returns `429 Too Many Requests` with `retry_after` (seconds) in the JSON body. Behind a proxy, the client IP comes from `X-Forwarded-For` only when the proxy is trusted; see [configuration.md](configuration.md#client-ip-and-rate-limiting).
-
----
-
-## Resource usage (steady state, production)
-
-| Container | Typical RAM | CPU (idle) |
-|---|---|---|
-| `urlvet-backend` | 60–170 MB (the threat lists add about 10 MB for ~85,000 URLs) | < 1% |
-| `urlvet-web` | 20–50 MB (Nginx) | < 1% |
-| `urlvet-chrome` | 300–600 MB | < 1% |
-| `urlvet-valkey` | 10–256 MB (bounded by `maxmemory`) | < 1% |
-
-Chrome dominates memory. If screenshots are not needed, the Chrome container can be removed and the screenshot task disabled to save 300–600MB.
-
----
-
-## Prometheus metrics
-
-All per-route latency and per-task duration are tracked. Scrape `http://localhost:8080/metrics`:
-
-```
-urlvet_task_duration_seconds{task="..."}         histogram per analyzer task
-urlvet_http_request_duration_seconds{path="..."}  histogram per route
-urlvet_risk_score                                  distribution of risk scores
-urlvet_trust_score                                 distribution of trust scores
-```
-
----
-
-## Tuning knobs
-
-| Knob | Where | Effect |
-|---|---|---|
-| `CACHE_POOL_SIZE` | `server/.env` | Valkey connection pool — increase under high concurrency |
-| `CACHE_MIN_IDLE_CONNS` | `server/.env` | Minimum warm connections — reduces connection latency spikes |
-| Valkey `maxmemory` | `docker/prod/valkey.conf` | Cap memory; `allkeys-lru` evicts cold entries automatically |
-| Rate limit | `internal/handler/router.go` — `RateLimiter(20, time.Minute)` | Adjust requests-per-minute per IP |
-
----
-
-## Profiling
-
-To profile the Go backend in development:
+**Short on memory?** Chrome uses the most, and only for page previews. If you can do without them, stop it:
 
 ```bash
-# Add to urlvet.go (dev only — do not expose in production):
+docker stop urlvet-chrome
+```
+
+Checks work as before, but without the picture. The next `make start` turns it on again.
+
+## How the cache helps
+
+url.vet remembers each finished result for 24 hours. During a phishing campaign, many people check the same link, and only the first of them has to wait.
+
+The cache can use up to 512 MB. When it's full, the results that nobody has asked for lately are removed first.
+
+## Request limit
+
+Each visitor can make 20 requests a minute. After that, they get a "too many requests" message and have to wait. One check on the website uses two requests: one for the result and one for the picture.
+
+If everyone hits the limit at the same time, see [Client IP and rate limiting](configuration.md#client-ip-and-rate-limiting).
+
+---
+
+## For developers
+
+### Tuning knobs
+
+| To change | Edit |
+|---|---|
+| Requests per minute | `RateLimiter(20, time.Minute)` in `server/internal/handler/router.go` |
+| How long results are remembered | `server/internal/constants/ttls.go` |
+| The cache's memory limit | `maxmemory` in `docker/prod/valkey.conf` |
+| Connections to the cache | `CACHE_POOL_SIZE` and `CACHE_MIN_IDLE_CONNS` in `server/.env`. Raise them for a very busy server |
+
+Then run `make start`.
+
+### Prometheus metrics
+
+[Prometheus](https://prometheus.io) collects numbers from programs so you can draw graphs of them. url.vet's are at `http://localhost:8080/metrics`, which opens only from the same server or a private network.
+
+| Metric | Split by | What it counts |
+|---|---|---|
+| `urlvet_task_duration_seconds` | `task` | How long each check takes |
+| `urlvet_task_errors_total` | `task` | Errors in each check |
+| `urlvet_cache_hits_total`, `urlvet_cache_misses_total` | `task` | How often the cache had the answer, or didn't |
+| `urlvet_http_requests_total` | `method`, `path`, `status` | Requests |
+| `urlvet_http_request_duration_seconds` | `method`, `path` | How long requests take |
+| `urlvet_risk_score`, `urlvet_trust_score` | | How scores are spread |
+
+### Finding slow code
+
+Go has a built-in tool that shows where a program spends its time. In development only, add this to `server/cmd/urlvet/urlvet.go`:
+
+```go
 import _ "net/http/pprof"
-go http.ListenAndServe(":6060", nil)
+
+go http.ListenAndServe("localhost:6060", nil)
 ```
 
+Then, in another terminal:
+
 ```bash
-go tool pprof http://localhost:6060/debug/pprof/profile?seconds=30
-go tool pprof http://localhost:6060/debug/pprof/heap
+go tool pprof http://localhost:6060/debug/pprof/profile?seconds=30    # processor time
+go tool pprof http://localhost:6060/debug/pprof/heap                  # memory
 ```
+
+Run the backend [without Docker](setup.md#without-docker) for this, because port 6060 isn't open in the Docker version. Remove the code when you've finished.
