@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 - Screenshots of heavy pages sometimes came out partly blank
 
 ### Security
+- Other websites can no longer show url.vet in a frame, and only the site's own scripts can run
 - Fixed SSRF in screenshots: pages could show cloud metadata and other internal services
 - Closed the same gap in the TLS, WHOIS and RDAP checks, and blocked more reserved addresses (`[::]`, 6to4, Azure's internal server)
 - Screenshots of similar addresses no longer share a cached image, and cookies don't carry over between them
