@@ -80,25 +80,24 @@ make start
 
 ## Comparação com outras ferramentas
 
-| Recurso | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|---------|----------|------------|----------------------|------------|------------|
-| Verifica a página ao vivo, com resultado rápido | ✅ | Parcial | ❌ | Parcial | Parcial |
-| Explica cada veredito | ✅ | Parcial | ❌ | Parcial | Parcial |
-| Fácil para iniciantes | ✅ | Parcial | Parcial | Parcial | Parcial |
-| Percebe formulários de login | ✅ | ❌ | ❌ | Parcial | ✅ |
-| Segue redirecionamentos | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Mostra detalhes técnicos | ✅ | ❌ | ❌ | ✅ | Parcial |
-| Imagem da página | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Usa IA para decidir | ❌ | ✅ | ✅ | Parcial | ✅ |
-| Consulta listas de links de phishing conhecidos | ✅¹ | ✅ | ✅ | Parcial | Parcial |
-| Verifica vários links de uma vez | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Avisa você no navegador | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Código aberto | ✅ | ❌ | ❌ | ❌ | ❌ |
+Cada uma destas ferramentas é boa em algo diferente:
 
-¹ PhishTank, URLhaus e Google Safe Browsing. Se você roda sua própria cópia, o URLhaus e o Safe Browsing precisam de chaves gratuitas.
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **Ideal para** | Descobrir se um link é seguro, e por quê | Ouvir a opinião de várias empresas de segurança | Receber avisos automáticos enquanto você navega | Estudar exatamente o que uma página faz |
+| **Como decide** | Regras que qualquer pessoa pode ler, mais listas de ameaças | Mais de 70 scanners e listas de bloqueio | As listas do próprio Google | Suas próprias análises e pesquisas, incluindo IA |
+| **O que você recebe** | Um veredito, com motivos em linguagem simples | O veredito de cada scanner e detalhes técnicos | O tipo de ameaça, se o link estiver na lista | Um relatório técnico detalhado |
+| **Imagem da página** | ✅ | ❌ | ❌ | ✅ |
+| **Privacidade das suas verificações** | Nunca são publicadas. Os resultados salvos são apagados após 24 horas | Os relatórios são compartilhados com a comunidade e os parceiros | Aplicativos podem verificar sem enviar ao Google o link completo | Depende da visibilidade que você escolher |
+| **Proteção no navegador** | A extensão do Chrome avisa sobre páginas perigosas¹ | A extensão verifica links quando você pede | Integrada ao Chrome e a outros navegadores | Extensão para Chrome e Firefox |
+| **Também verifica arquivos** | ❌ | ✅ | ❌ | ❌ |
+| **Código aberto, e você pode rodar sua própria cópia** | ✅ | ❌ | ❌ | ❌ |
 
-Algumas ferramentas, como o Google Safe Browsing, procuram o link em uma lista. É rápido, mas um golpe novinho ainda não está na lista, e você não fica sabendo por que um link é ruim. Outras, como o URLScan.io, estudam a página a fundo, mas demoram mais. O url.vet olha a página ao vivo, responde em segundos e explica o porquê.
+¹ Por enquanto, instalada [a partir deste repositório](../pt-BR/chrome-extension.md).
 
+**Quando usar outra ferramenta:** escolha o VirusTotal para verificar um arquivo ou ver o que vários scanners acham, e o urlscan.io para investigar uma página a fundo. Seja qual for a escolha, mantenha ativada a proteção do seu navegador. Se um link for realmente importante, verifique em mais de uma.
+
+<sub>Conferido em dezembro de 2026 na documentação de [VirusTotal](https://docs.virustotal.com/docs/how-it-works), [Safe Browsing](https://developers.google.com/safe-browsing/reference) e [urlscan.io](https://urlscan.io/about/). Algo errado ou desatualizado? [Conte para nós](https://github.com/urlvet/urlvet/issues).</sub>
 
 ## Para quem é
 
@@ -240,4 +239,4 @@ Veja a [explicação das licenças](../pt-BR/licensing.md) em português.
 
 Se este projeto foi útil para você, considere dar uma estrela a ele.
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->

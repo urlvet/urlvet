@@ -73,24 +73,24 @@ make start
 
 ## 横向对比
 
-| 功能 | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|------|---------|------------|----------------------|------------|------------|
-| 实时抓取，即时结果 | ✅ | 部分 | ❌ | 部分 | 部分 |
-| 解释每条检测结论 | ✅ | 部分 | ❌ | 部分 | 部分 |
-| 对新手友好的界面 | ✅ | 部分 | 部分 | 部分 | 部分 |
-| 凭据表单检测 | ✅ | ❌ | ❌ | 部分 | ✅ |
-| 跟踪重定向链 | ✅ | ✅ | ❌ | ✅ | ✅ |
-| 详细技术洞察 | ✅ | ❌ | ❌ | ✅ | 部分 |
-| 页面实时预览 | ✅ | ❌ | ❌ | ✅ | ✅ |
-| AI/ML 检测 | ❌ | ✅ | ✅ | 部分 | ✅ |
-| 已知钓鱼数据库覆盖 | ✅¹ | ✅ | ✅ | 部分 | 部分 |
-| 批量扫描多个 URL | ❌ | ✅ | ✅ | ✅ | ✅ |
-| 浏览器保护 | ✅ | ✅ | ✅ | ✅ | ❌ |
-| 开源 | ✅ | ❌ | ❌ | ❌ | ❌ |
+这些工具各有所长：
 
-¹ 检查 PhishTank、URLhaus 和 Google Safe Browsing。自行部署时，URLhaus 和 Safe Browsing 需要免费的 API 密钥。
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **最适合** | 判断链接是否安全，并了解原因 | 参考多家安全公司的意见 | 浏览网页时自动警告 | 仔细研究页面做了什么 |
+| **如何判断** | 任何人都能阅读的规则，加上威胁列表 | 70 多个扫描器和黑名单 | Google 自己的列表 | 自己的扫描和研究，包括 AI |
+| **你会得到** | 结论，以及用通俗语言说明的原因 | 每个扫描器的结论和技术细节 | 威胁类型（如果链接在列表中） | 详细的技术报告 |
+| **页面截图** | ✅ | ❌ | ❌ | ✅ |
+| **检查的隐私** | 从不公开。保存的结果会在 24 小时后删除 | 报告会与其社区和合作伙伴共享 | 应用可以在不向 Google 发送完整链接的情况下检查 | 取决于你选择的可见范围 |
+| **浏览器保护** | Chrome 扩展会对高风险页面发出警告¹ | 扩展在你要求时检查链接 | 内置于 Chrome 和其他浏览器 | 提供 Chrome 和 Firefox 扩展 |
+| **也能检查文件** | ❌ | ✅ | ❌ | ❌ |
+| **开源，并且可以自己运行** | ✅ | ❌ | ❌ | ❌ |
 
-快速扫描器（如 Google Safe Browsing）仅做数据库查询，无法解释结论也不支持实时扫描。深度爬虫（如 URLScan.io）速度太慢。url.vet 填补了这一空白——实时分析、逐信号解释，而且完全开源。
+¹ 目前需要[从本仓库安装](../zh/chrome-extension.md)。
+
+**什么时候该用其他工具：** 要检查文件，或想看看许多扫描器的意见，请选择 VirusTotal；要深入调查一个页面，请选择 urlscan.io。无论使用哪一个，都请保持浏览器自带的保护功能开启。如果链接非常重要，请用多个工具检查。
+
+<sub>2026 年 12 月根据 [VirusTotal](https://docs.virustotal.com/docs/how-it-works)、[Safe Browsing](https://developers.google.com/safe-browsing/reference) 和 [urlscan.io](https://urlscan.io/about/) 的文档核对。发现错误或过时的内容？[告诉我们](https://github.com/urlvet/urlvet/issues)。</sub>
 
 ## 适用人群
 
@@ -291,4 +291,4 @@ url.vet 采用双重许可：
 
 如果这个项目对您有帮助，欢迎点个 Star ⭐
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->

@@ -80,25 +80,24 @@ Bu konularda yeni misiniz? [Kurulum rehberi](../tr/setup.md), Windows dahil her 
 
 ## Diğerleriyle Karşılaştırma
 
-| Özellik | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|---------|----------|------------|----------------------|------------|------------|
-| Canlı sayfayı kontrol eder, hızlı sonuç verir | ✅ | Kısmen | ❌ | Kısmen | Kısmen |
-| Her kararı açıklar | ✅ | Kısmen | ❌ | Kısmen | Kısmen |
-| Yeni başlayanlar için kolay | ✅ | Kısmen | Kısmen | Kısmen | Kısmen |
-| Giriş formlarını fark eder | ✅ | ❌ | ❌ | Kısmen | ✅ |
-| Yönlendirmeleri izler | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Teknik ayrıntıları gösterir | ✅ | ❌ | ❌ | ✅ | Kısmen |
-| Sayfanın görüntüsü | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Karar vermek için yapay zekâ kullanır | ❌ | ✅ | ✅ | Kısmen | ✅ |
-| Bilinen kimlik avı bağlantılarının listelerine bakar | ✅¹ | ✅ | ✅ | Kısmen | Kısmen |
-| Aynı anda birden çok bağlantıyı kontrol eder | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Tarayıcıda uyarır | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Açık kaynak | ✅ | ❌ | ❌ | ❌ | ❌ |
+Bu araçların her biri farklı bir konuda iyidir:
 
-¹ PhishTank, URLhaus ve Google Safe Browsing. Kendi kopyanızı çalıştırıyorsanız URLhaus ve Safe Browsing için ücretsiz anahtarlar gerekir.
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **En uygun olduğu iş** | Bir bağlantının güvenli olup olmadığını ve nedenini öğrenmek | Birçok güvenlik şirketinin görüşünü almak | Gezinirken otomatik uyarı almak | Bir sayfanın tam olarak ne yaptığını incelemek |
+| **Nasıl karar verir** | Herkesin okuyabileceği kurallar ve tehdit listeleri | 70'ten fazla tarayıcı motoru ve engelleme listesi | Google'ın kendi listeleri | Yapay zekâ dahil kendi taramaları ve araştırmaları |
+| **Ne elde edersiniz** | Karar ve sade bir dille nedenleri | Her tarama motorunun kararı ve teknik ayrıntılar | Bağlantı listedeyse tehdidin türü | Ayrıntılı bir teknik rapor |
+| **Sayfanın görüntüsü** | ✅ | ❌ | ❌ | ✅ |
+| **Kontrollerinizin gizliliği** | Asla yayımlanmaz. Kaydedilen sonuçlar 24 saat sonra silinir | Raporlar topluluğu ve iş ortaklarıyla paylaşılır | Uygulamalar, bağlantının tamamını Google'a göndermeden kontrol edebilir | Seçtiğiniz görünürlüğe bağlıdır |
+| **Tarayıcı koruması** | Chrome eklentisi riskli sayfalar için sizi uyarır¹ | Eklenti, siz istediğinizde bağlantıları kontrol eder | Chrome'da ve başka tarayıcılarda yerleşiktir | Chrome ve Firefox eklentisi |
+| **Dosyaları da kontrol eder** | ❌ | ✅ | ❌ | ❌ |
+| **Açık kaynak, kendi kopyanızı çalıştırabilirsiniz** | ✅ | ❌ | ❌ | ❌ |
 
-Google Safe Browsing gibi bazı araçlar bağlantıyı bir listede arar. Bu hızlıdır, ama yepyeni bir dolandırıcılık henüz listede olmaz ve bağlantının neden kötü olduğunu öğrenemezsiniz. URLScan.io gibi başka araçlar sayfayı ayrıntılı inceler, ama daha uzun sürer. url.vet canlı sayfaya bakar, saniyeler içinde yanıt verir ve nedenini açıklar.
+¹ Şimdilik [bu depodan](../tr/chrome-extension.md) kurulur.
 
+**Ne zaman başka bir araç kullanmalı:** Bir dosyayı kontrol etmek veya birçok tarama motorunun görüşünü görmek için VirusTotal'ı, bir sayfayı derinlemesine araştırmak için urlscan.io'yu seçin. Hangisini kullanırsanız kullanın, tarayıcınızın yerleşik korumasını açık tutun. Gerçekten önemli bir bağlantıyı birden fazla araçla kontrol edin.
+
+<sub>Aralık 2026'da şu belgelere göre kontrol edildi: [VirusTotal](https://docs.virustotal.com/docs/how-it-works), [Safe Browsing](https://developers.google.com/safe-browsing/reference) ve [urlscan.io](https://urlscan.io/about/). Yanlış veya güncel olmayan bir şey mi var? [Bize bildirin](https://github.com/urlvet/urlvet/issues).</sub>
 
 ## Kimler İçin
 
@@ -240,4 +239,4 @@ Telif hakkı (C) 2021–2026 Abhishek K P
 
 Bu projeyi yararlı bulduysanız yıldız vermeyi düşünün.
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->

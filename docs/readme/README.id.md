@@ -80,25 +80,24 @@ Baru pertama kali? [Panduan instalasi](../id/setup.md) menjelaskan setiap langka
 
 ## Perbandingan dengan alat lain
 
-| Fitur | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|---------|----------|------------|----------------------|------------|------------|
-| Memeriksa halaman saat ini, hasilnya cepat | ✅ | Sebagian | ❌ | Sebagian | Sebagian |
-| Menjelaskan setiap kesimpulan | ✅ | Sebagian | ❌ | Sebagian | Sebagian |
-| Mudah untuk pemula | ✅ | Sebagian | Sebagian | Sebagian | Sebagian |
-| Mengenali formulir login | ✅ | ❌ | ❌ | Sebagian | ✅ |
-| Mengikuti pengalihan | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Menampilkan detail teknis | ✅ | ❌ | ❌ | ✅ | Sebagian |
-| Gambar halaman | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Memakai AI untuk memutuskan | ❌ | ✅ | ✅ | Sebagian | ✅ |
-| Memeriksa daftar tautan phishing yang sudah dikenal | ✅¹ | ✅ | ✅ | Sebagian | Sebagian |
-| Memeriksa beberapa tautan sekaligus | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Memperingatkan Anda di browser | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Open source | ✅ | ❌ | ❌ | ❌ | ❌ |
+Setiap alat ini unggul dalam hal yang berbeda:
 
-¹ PhishTank, URLhaus, dan Google Safe Browsing. Jika Anda menjalankan salinan sendiri, URLhaus dan Safe Browsing memerlukan kunci gratis.
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **Paling cocok untuk** | Mengetahui apakah sebuah tautan aman, dan alasannya | Melihat pendapat banyak perusahaan keamanan | Mendapat peringatan otomatis saat menjelajah | Mempelajari dengan tepat apa yang dilakukan sebuah halaman |
+| **Cara memutuskan** | Aturan yang bisa dibaca siapa saja, ditambah daftar ancaman | Lebih dari 70 pemindai dan daftar blokir | Daftar milik Google sendiri | Pemindaian dan riset sendiri, termasuk AI |
+| **Yang Anda dapatkan** | Kesimpulan, dengan alasan dalam bahasa sederhana | Kesimpulan setiap pemindai dan detail teknis | Jenis ancaman, jika tautan ada di daftar | Laporan teknis yang terperinci |
+| **Gambar halaman** | ✅ | ❌ | ❌ | ✅ |
+| **Privasi pemeriksaan Anda** | Tidak pernah dipublikasikan. Hasil yang disimpan dihapus setelah 24 jam | Laporan dibagikan kepada komunitas dan mitranya | Aplikasi bisa memeriksa tanpa mengirim tautan lengkap ke Google | Tergantung visibilitas yang Anda pilih |
+| **Perlindungan di browser** | Ekstensi Chrome memperingatkan Anda tentang halaman berisiko¹ | Ekstensi memeriksa tautan saat Anda memintanya | Sudah ada di Chrome dan browser lain | Ekstensi untuk Chrome dan Firefox |
+| **Juga memeriksa file** | ❌ | ✅ | ❌ | ❌ |
+| **Open source, dan Anda bisa menjalankan salinan sendiri** | ✅ | ❌ | ❌ | ❌ |
 
-Beberapa alat, seperti Google Safe Browsing, mencari tautan di sebuah daftar. Cara ini cepat, tetapi penipuan yang baru muncul belum ada di daftar, dan Anda tidak tahu mengapa sebuah tautan berbahaya. Alat lain, seperti URLScan.io, mempelajari halaman secara mendalam, tetapi butuh waktu lebih lama. url.vet melihat halaman saat ini, menjawab dalam hitungan detik, dan menjelaskan alasannya.
+¹ Untuk saat ini dipasang [dari repositori ini](../id/chrome-extension.md).
 
+**Kapan sebaiknya memakai alat lain:** pilih VirusTotal untuk memeriksa file atau melihat pendapat banyak pemindai, dan urlscan.io untuk menyelidiki halaman secara mendalam. Alat mana pun yang Anda pakai, biarkan perlindungan bawaan browser tetap aktif. Untuk tautan yang benar-benar penting, periksa dengan lebih dari satu alat.
+
+<sub>Diperiksa pada Desember 2026 berdasarkan dokumentasi [VirusTotal](https://docs.virustotal.com/docs/how-it-works), [Safe Browsing](https://developers.google.com/safe-browsing/reference), dan [urlscan.io](https://urlscan.io/about/). Ada yang salah atau sudah usang? [Beri tahu kami](https://github.com/urlvet/urlvet/issues).</sub>
 
 ## Untuk siapa
 
@@ -240,4 +239,4 @@ Anda bisa memilih salah satu dari dua lisensi:
 
 Jika proyek ini bermanfaat bagi Anda, pertimbangkan untuk memberinya bintang.
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->

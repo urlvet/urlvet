@@ -80,25 +80,24 @@ Bạn mới làm quen với những thứ này? [Hướng dẫn cài đặt](../
 
 ## So sánh với các công cụ khác
 
-| Tính năng | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|---------|----------|------------|----------------------|------------|------------|
-| Kiểm tra trang trực tiếp, có kết quả nhanh | ✅ | Một phần | ❌ | Một phần | Một phần |
-| Giải thích mọi kết luận | ✅ | Một phần | ❌ | Một phần | Một phần |
-| Dễ dùng cho người mới | ✅ | Một phần | Một phần | Một phần | Một phần |
-| Nhận ra biểu mẫu đăng nhập | ✅ | ❌ | ❌ | Một phần | ✅ |
-| Đi theo chuyển hướng | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Hiển thị chi tiết kỹ thuật | ✅ | ❌ | ❌ | ✅ | Một phần |
-| Ảnh chụp trang | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Dùng AI để quyết định | ❌ | ✅ | ✅ | Một phần | ✅ |
-| Đối chiếu danh sách liên kết lừa đảo đã biết | ✅¹ | ✅ | ✅ | Một phần | Một phần |
-| Kiểm tra nhiều liên kết cùng lúc | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Cảnh báo bạn ngay trong trình duyệt | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Mã nguồn mở | ✅ | ❌ | ❌ | ❌ | ❌ |
+Mỗi công cụ này có một thế mạnh riêng:
 
-¹ PhishTank, URLhaus và Google Safe Browsing. Nếu bạn chạy bản của riêng mình, URLhaus và Safe Browsing cần khóa (key) miễn phí.
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **Phù hợp nhất để** | Biết một liên kết có an toàn không, và vì sao | Tham khảo ý kiến của nhiều công ty bảo mật | Nhận cảnh báo tự động khi duyệt web | Tìm hiểu chính xác một trang làm gì |
+| **Cách đưa ra kết luận** | Các quy tắc ai cũng đọc được, cùng danh sách mối đe dọa | Hơn 70 trình quét và danh sách chặn | Danh sách riêng của Google | Kết quả quét và nghiên cứu riêng, có cả AI |
+| **Bạn nhận được** | Kết luận, kèm lý do bằng lời lẽ dễ hiểu | Kết luận của từng trình quét và chi tiết kỹ thuật | Loại mối đe dọa, nếu liên kết có trong danh sách | Báo cáo kỹ thuật chi tiết |
+| **Ảnh chụp trang** | ✅ | ❌ | ❌ | ✅ |
+| **Quyền riêng tư khi kiểm tra** | Không bao giờ công khai. Kết quả đã lưu bị xóa sau 24 giờ | Báo cáo được chia sẻ với cộng đồng và đối tác | Ứng dụng có thể kiểm tra mà không gửi toàn bộ liên kết cho Google | Tùy vào chế độ hiển thị bạn chọn |
+| **Bảo vệ trong trình duyệt** | Tiện ích Chrome cảnh báo bạn về các trang nguy hiểm¹ | Tiện ích kiểm tra liên kết khi bạn yêu cầu | Có sẵn trong Chrome và các trình duyệt khác | Tiện ích cho Chrome và Firefox |
+| **Kiểm tra cả tệp** | ❌ | ✅ | ❌ | ❌ |
+| **Mã nguồn mở, và bạn có thể chạy bản của riêng mình** | ✅ | ❌ | ❌ | ❌ |
 
-Một số công cụ, như Google Safe Browsing, tra liên kết trong một danh sách. Cách đó nhanh, nhưng một trang lừa đảo vừa xuất hiện thì chưa có trong danh sách, và bạn không biết vì sao một liên kết bị coi là xấu. Những công cụ khác, như URLScan.io, xem xét trang rất kỹ nhưng mất nhiều thời gian hơn. url.vet xem trang trực tiếp, trả lời trong vài giây và giải thích lý do.
+¹ Hiện tại được cài đặt [từ kho mã nguồn này](../vi/chrome-extension.md).
 
+**Khi nào nên dùng công cụ khác:** hãy chọn VirusTotal để kiểm tra tệp hoặc xem ý kiến của nhiều trình quét, và urlscan.io để điều tra kỹ một trang. Dù dùng công cụ nào, hãy luôn bật tính năng bảo vệ có sẵn của trình duyệt. Với liên kết thật sự quan trọng, hãy kiểm tra bằng nhiều công cụ.
+
+<sub>Đã đối chiếu vào tháng 12 năm 2026 với tài liệu của [VirusTotal](https://docs.virustotal.com/docs/how-it-works), [Safe Browsing](https://developers.google.com/safe-browsing/reference) và [urlscan.io](https://urlscan.io/about/). Có gì sai hoặc đã cũ? [Hãy cho chúng tôi biết](https://github.com/urlvet/urlvet/issues).</sub>
 
 ## Dành cho ai
 
@@ -240,4 +239,4 @@ Trang [Giải thích giấy phép](../vi/licensing.md) trình bày cả hai bằ
 
 Nếu bạn thấy dự án này hữu ích, hãy cân nhắc tặng nó một ngôi sao.
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->

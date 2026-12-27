@@ -80,25 +80,24 @@ Vous débutez ? Le [guide d'installation](../fr/setup.md) explique chaque étape
 
 ## Comparaison
 
-| Fonctionnalité | url.vet | VirusTotal | Google Safe Browsing | URLScan.io | CheckPhish |
-|---------|----------|------------|----------------------|------------|------------|
-| Vérifie la page en direct, résultat rapide | ✅ | En partie | ❌ | En partie | En partie |
-| Explique chaque verdict | ✅ | En partie | ❌ | En partie | En partie |
-| Facile pour les débutants | ✅ | En partie | En partie | En partie | En partie |
-| Repère les formulaires de connexion | ✅ | ❌ | ❌ | En partie | ✅ |
-| Suit les redirections | ✅ | ✅ | ❌ | ✅ | ✅ |
-| Montre les détails techniques | ✅ | ❌ | ❌ | ✅ | En partie |
-| Image de la page | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Décide à l'aide de l'IA | ❌ | ✅ | ✅ | En partie | ✅ |
-| Consulte des listes de liens de phishing connus | ✅¹ | ✅ | ✅ | En partie | En partie |
-| Vérifie plusieurs liens à la fois | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Vous avertit dans le navigateur | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Open source | ✅ | ❌ | ❌ | ❌ | ❌ |
+Chacun de ces outils a ses points forts :
 
-¹ PhishTank, URLhaus et Google Safe Browsing. Si vous faites tourner votre propre copie, URLhaus et Safe Browsing demandent des clés gratuites.
+| | url.vet | VirusTotal | Google Safe Browsing | urlscan.io |
+|---|---|---|---|---|
+| **Idéal pour** | Savoir si un lien est sûr, et pourquoi | Obtenir l'avis de nombreuses entreprises de sécurité | Être averti automatiquement pendant la navigation | Étudier précisément ce que fait une page |
+| **Comment il décide** | Des règles que chacun peut lire, et des listes de menaces | Plus de 70 analyseurs et listes de blocage | Les propres listes de Google | Ses propres analyses et recherches, IA comprise |
+| **Ce que vous obtenez** | Un verdict, avec des raisons en langage simple | Le verdict de chaque analyseur et des détails techniques | Le type de menace, si le lien est dans la liste | Un rapport technique détaillé |
+| **Image de la page** | ✅ | ❌ | ❌ | ✅ |
+| **Confidentialité de vos vérifications** | Jamais publiées. Les résultats enregistrés sont supprimés après 24 heures | Les rapports sont partagés avec sa communauté et ses partenaires | Les applications peuvent vérifier sans envoyer le lien complet à Google | Dépend de la visibilité que vous choisissez |
+| **Protection dans le navigateur** | L'extension Chrome vous avertit des pages risquées¹ | L'extension vérifie les liens à votre demande | Intégrée à Chrome et à d'autres navigateurs | Extension pour Chrome et Firefox |
+| **Vérifie aussi les fichiers** | ❌ | ✅ | ❌ | ❌ |
+| **Open source, et vous pouvez faire tourner votre propre copie** | ✅ | ❌ | ❌ | ❌ |
 
-Certains outils, comme Google Safe Browsing, cherchent le lien dans une liste. C'est rapide, mais une arnaque toute récente n'est pas encore dans la liste, et vous n'apprenez pas pourquoi un lien est mauvais. D'autres, comme URLScan.io, étudient la page de près, mais prennent plus de temps. url.vet regarde la page en direct, répond en quelques secondes et s'explique.
+¹ Pour l'instant, à installer [depuis ce dépôt](../fr/chrome-extension.md).
 
+**Quand utiliser un autre outil :** choisissez VirusTotal pour vérifier un fichier ou voir l'avis de nombreux analyseurs, et urlscan.io pour examiner une page en profondeur. Dans tous les cas, gardez activée la protection intégrée à votre navigateur. Si un lien est vraiment important, vérifiez-le avec plusieurs outils.
+
+<sub>Vérifié en décembre 2026 dans la documentation de [VirusTotal](https://docs.virustotal.com/docs/how-it-works), [Safe Browsing](https://developers.google.com/safe-browsing/reference) et [urlscan.io](https://urlscan.io/about/). Une erreur ou une information dépassée ? [Dites-le-nous](https://github.com/urlvet/urlvet/issues).</sub>
 
 ## À qui s'adresse url.vet
 
@@ -240,4 +239,4 @@ La page [Licences](../fr/licensing.md) explique les deux en français.
 
 Si ce projet vous a été utile, pensez à lui donner une étoile.
 
-<!-- translated from README.md 697ad9c76d10 -->
+<!-- translated from README.md 1b8341de958e -->
